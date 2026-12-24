@@ -1,0 +1,3252 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Свая · Буровая R-250 PRO</title>
+<style>
+
+:root {
+  --bg: #0e1319;
+  --panel: #151c26;
+  --panel-2: #1c2533;
+  --border: #2a3648;
+  --text: #eef3f8;
+  --muted: #93a3b8;
+  --yellow: #f5b800;
+  --yellow-2: #ffcf33;
+  --orange: #f97316;
+  --green: #22c55e;
+  --red: #ef4444;
+  --cyan: #38bdf8;
+  --blue: #3b82f6;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0;
+  width: 100%; height: 100dvh;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  display: flex; flex-direction: column;
+  user-select: none; -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+/* TOP SLIM HUD BAR — NEVER OVERLAPS PLAYFIELD */
+#topBar {
+  flex-shrink: 0;
+  height: 46px;
+  background: linear-gradient(180deg, #1b2431 0%, #131922 100%);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+  gap: 8px;
+  z-index: 20;
+}
+.top-left, .top-center, .top-right {
+  display: flex; align-items: center; gap: 6px; min-width: 0;
+}
+.brand-btn {
+  display: flex; align-items: center; gap: 6px;
+  background: rgba(245, 184, 0, 0.14);
+  border: 1px solid rgba(245, 184, 0, 0.45);
+  color: var(--yellow-2);
+  border-radius: 8px;
+  padding: 4px 9px;
+  font-size: 12px; font-weight: 700;
+  cursor: pointer; white-space: nowrap;
+}
+.brand-btn:active { transform: scale(0.97); }
+.pill {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-size: 12px; font-weight: 600;
+  white-space: nowrap;
+  display: flex; align-items: center; gap: 5px;
+}
+.pill strong { color: var(--yellow-2); }
+.pill.stage-pill { border-color: rgba(56, 189, 248, 0.45); color: #bae6fd; }
+.icon-btn {
+  height: 32px; min-width: 32px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--panel-2);
+  color: var(--text);
+  font-size: 12px; font-weight: 600;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 4px;
+  white-space: nowrap;
+}
+.icon-btn:hover { background: #263345; }
+.icon-btn.active { border-color: var(--yellow); color: var(--yellow-2); background: rgba(245,184,0,0.14); }
+#btnToggleSection { display: none; }
+
+/* MAIN MIDDLE VIEWPORT */
+#mainArea {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  position: relative;
+  overflow: hidden;
+  background: #1a2430;
+}
+#canvasWrap {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+}
+#gameCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+/* NON-BLOCKING FLOATING TOAST */
+#toastWrap {
+  position: absolute;
+  top: 10px; left: 50%;
+  transform: translateX(-50%);
+  z-index: 15;
+  pointer-events: none;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  width: min(92%, 440px);
+}
+.toast {
+  background: rgba(15, 20, 28, 0.9);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--yellow);
+  color: var(--text);
+  padding: 7px 12px;
+  border-radius: 8px;
+  font-size: 12px; font-weight: 600;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+  text-align: center;
+  backdrop-filter: blur(4px);
+}
+.toast.warn { border-left-color: var(--red); background: rgba(45, 14, 18, 0.92); color: #fecaca; }
+.toast.ok { border-left-color: var(--green); background: rgba(12, 36, 24, 0.92); color: #bbf7d0; }
+
+/* DOCKED RIGHT CROSS-SECTION PANEL (DESKTOP) */
+#sidePanel {
+  width: 274px;
+  flex-shrink: 0;
+  background: var(--panel);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+  gap: 7px;
+  z-index: 18;
+  overflow: hidden;
+}
+.side-header {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 12px; font-weight: 700; color: var(--yellow-2);
+  padding-bottom: 4px; border-bottom: 1px solid var(--border);
+}
+#btnCloseSide { display: none; }
+#sectionWrap {
+  flex: 1; min-height: 180px;
+  background: #0d1218;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  position: relative;
+}
+#sectionCanvas { display: block; width: 100%; height: 100%; }
+.telem-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+.tcard {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 5px 7px;
+}
+.tcard .tl { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.3px; }
+.tcard .tv { font-size: 13px; font-weight: 700; margin-top: 1px; }
+.tv.ok { color: var(--green); }
+.tv.warn { color: var(--orange); }
+.tv.bad { color: var(--red); }
+
+/* BOTTOM CONTROL DOCK — STRICTLY BELOW PLAYFIELD */
+#bottomDock {
+  flex-shrink: 0;
+  background: linear-gradient(180deg, #17202c 0%, #10161f 100%);
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  z-index: 20;
+}
+#statusStrip {
+  min-height: 26px;
+  padding: 4px 10px;
+  background: #0f141c;
+  border-bottom: 1px solid #202a38;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  color: #cbd5e1;
+}
+#hintText {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1;
+}
+#miniTelemetry {
+  display: flex; gap: 8px; white-space: nowrap; font-weight: 700; font-size: 11px;
+}
+.mt-item { color: #cbd5e1; }
+.mt-item b { color: var(--yellow-2); }
+.mt-item.bad b { color: var(--red); }
+.mt-item.ok b { color: var(--green); }
+
+#controlsRow {
+  padding: 7px 10px 9px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 82px;
+}
+.ctrl-group {
+  display: flex; align-items: center; gap: 6px; flex-wrap: nowrap;
+}
+.cbtn {
+  min-width: 48px; height: 48px;
+  padding: 0 11px;
+  border-radius: 10px;
+  border: 1px solid #334257;
+  background: linear-gradient(180deg, #253244 0%, #1a2330 100%);
+  color: var(--text);
+  font-size: 12px; font-weight: 700;
+  cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2px; line-height: 1.05;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+  touch-action: none;
+}
+.cbtn:active, .cbtn.pressed {
+  transform: translateY(1px) scale(0.97);
+  background: #2f4057;
+  border-color: var(--yellow);
+}
+.cbtn .ico { font-size: 16px; line-height: 1; }
+.cbtn .lbl { font-size: 10px; color: #cbd5e1; }
+.cbtn.primary {
+  background: linear-gradient(180deg, #f5b800 0%, #d48c00 100%);
+  border-color: #ffe070;
+  color: #11161d;
+}
+.cbtn.primary .lbl { color: #1b222c; font-weight: 800; }
+.cbtn.green {
+  background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
+  border-color: #86efac;
+  color: #052e16;
+}
+.cbtn.green .lbl { color: #052e16; font-weight: 800; }
+.cbtn.cyan {
+  background: linear-gradient(180deg, #0ea5e9 0%, #0369a1 100%);
+  border-color: #7dd3fc;
+  color: #fff;
+}
+.cbtn.cyan .lbl { color: #e0f2fe; }
+.cbtn.orange {
+  background: linear-gradient(180deg, #f97316 0%, #c2410c 100%);
+  border-color: #fdba74;
+  color: #fff;
+}
+.cbtn.orange .lbl { color: #ffedd5; }
+.cbtn.active-mode {
+  border-color: var(--yellow);
+  box-shadow: 0 0 0 2px rgba(245,184,0,0.3);
+}
+.cbtn:disabled {
+  opacity: 0.38; cursor: not-allowed; filter: grayscale(0.5);
+}
+
+/* GAUGE BAR IN DOCK */
+.dock-gauges {
+  display: flex; flex-direction: column; gap: 4px; min-width: 118px;
+}
+.gbar { display: flex; flex-direction: column; gap: 2px; }
+.gbar-head { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); font-weight: 700; }
+.gbar-track { height: 7px; background: #0c1016; border: 1px solid #2a3648; border-radius: 4px; overflow: hidden; }
+.gbar-fill { height: 100%; width: 0%; background: var(--yellow); transition: width 0.08s linear; }
+.gbar-fill.red { background: var(--red); }
+.gbar-fill.green { background: var(--green); }
+.gbar-fill.cyan { background: var(--cyan); }
+
+/* MODALS */
+.modal-backdrop {
+  position: fixed; inset: 0;
+  background: rgba(6, 10, 15, 0.78);
+  backdrop-filter: blur(4px);
+  z-index: 50;
+  display: none;
+  align-items: center; justify-content: center;
+  padding: 14px;
+}
+.modal-backdrop.open { display: flex; }
+.modal {
+  width: min(540px, 100%);
+  max-height: 88dvh;
+  overflow-y: auto;
+  background: #151c26;
+  border: 1px solid #334257;
+  border-radius: 14px;
+  padding: 16px;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.65);
+}
+.modal h2 {
+  margin: 0 0 8px;
+  font-size: 17px; color: var(--yellow-2);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.modal p { margin: 6px 0; font-size: 13px; color: #cbd5e1; line-height: 1.45; }
+.level-card {
+  background: #1c2533;
+  border: 1px solid #303e52;
+  border-radius: 10px;
+  padding: 11px 12px;
+  margin-top: 9px;
+  cursor: pointer;
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  transition: border-color 0.15s, background 0.15s;
+}
+.level-card:hover { border-color: var(--yellow); background: #233042; }
+.level-card.current { border-color: var(--yellow); box-shadow: inset 3px 0 0 var(--yellow); }
+.lc-title { font-size: 14px; font-weight: 700; color: #fff; }
+.lc-desc { font-size: 11.5px; color: var(--muted); margin-top: 3px; line-height: 1.35; }
+.lc-stars { font-size: 15px; color: var(--yellow); white-space: nowrap; }
+.snip-list { margin: 8px 0 0; padding-left: 18px; font-size: 12.5px; color: #dbe5f0; line-height: 1.5; }
+.snip-list li { margin-bottom: 5px; }
+.snip-list b { color: var(--yellow-2); }
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+.mbtn {
+  padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--panel-2); color: var(--text); font-weight: 700; font-size: 13px; cursor: pointer;
+}
+.mbtn.primary { background: var(--yellow); color: #11161d; border-color: #ffe070; }
+
+/* RESPONSIVE MOBILE (< 860px) — SIDEBAR BECOMES TOGGLEABLE DRAWER */
+@media (max-width: 859px) {
+  #topBar { height: 42px; padding: 0 6px; gap: 4px; }
+  .top-left { gap: 4px; flex: 1; min-width: 0; overflow: hidden; }
+  .top-right { gap: 4px; flex-shrink: 0; }
+  .brand-btn { padding: 4px 6px; font-size: 11px; max-width: 138px; overflow: hidden; }
+  #hudLevelName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pill { padding: 3px 5px; font-size: 10.5px; flex-shrink: 0; }
+  .icon-btn { height: 30px; min-width: 28px; padding: 0 6px; font-size: 11px; }
+  .hide-sm { display: none !important; }
+  #btnToggleSection { display: flex; }
+  #sidePanel {
+    position: absolute;
+    top: 0; right: 0; bottom: 0;
+    width: min(275px, 84vw);
+    transform: translateX(100%);
+    transition: transform 0.22s ease;
+    box-shadow: -8px 0 28px rgba(0,0,0,0.6);
+  }
+  #sidePanel.open { transform: translateX(0); }
+  #btnCloseSide { display: flex; }
+  #controlsRow {
+    padding: 5px 5px 7px;
+    gap: 5px;
+    min-height: 0;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .ctrl-group { gap: 4px; flex-wrap: wrap; justify-content: center; }
+  .cbtn { min-width: 44px; height: 42px; padding: 0 6px; font-size: 11px; }
+  .cbtn .ico { font-size: 14px; }
+  .cbtn .lbl { font-size: 9.5px; }
+  .dock-gauges { min-width: 100%; flex-direction: row; gap: 8px; justify-content: center; }
+  .dock-gauges .gbar { flex: 1; max-width: 175px; }
+  #statusStrip { padding: 3px 7px; font-size: 10.5px; }
+}
+
+</style>
+</head>
+<body>
+
+<header id="topBar">
+  <div class="top-left">
+    <button class="brand-btn" id="btnLevels" title="Выбор уровня">
+      <span>⚙</span>
+      <span id="hudLevelName">Ур. 1 · Линейное свайное поле</span>
+      <span>▾</span>
+    </button>
+    <div class="pill">Сваи <strong id="hudPileCount">0/4</strong></div>
+  </div>
+  <div class="top-center hide-sm">
+    <div class="pill stage-pill" id="hudStage">1. Переезд и наведение</div>
+  </div>
+  <div class="top-right">
+    <div class="pill hide-sm">Очки <strong id="hudScore">0</strong></div>
+    <button class="icon-btn" id="btnTech" title="Техкарта СП 45.13330">📋 <span class="hide-sm">СП 45</span></button>
+    <button class="icon-btn" id="btnToggleSection" title="Геологический разрез">📊 Разрез</button>
+    <button class="icon-btn" id="btnMute" title="Звук">🔊</button>
+  </div>
+</header>
+
+<main id="mainArea">
+  <div id="canvasWrap">
+    <canvas id="gameCanvas"></canvas>
+    <div id="toastWrap"></div>
+  </div>
+
+  <aside id="sidePanel">
+    <div class="side-header">
+      <span id="sidePileTitle">Разрез · Свая С-1</span>
+      <button class="icon-btn" id="btnCloseSide" style="height:24px;min-width:24px;padding:0 6px;">✕</button>
+    </div>
+    <div id="sectionWrap">
+      <canvas id="sectionCanvas"></canvas>
+    </div>
+    <div class="telem-grid">
+      <div class="tcard"><div class="tl">Забой / Проект</div><div class="tv" id="tDepth">0.0 / 12.0 м</div></div>
+      <div class="tcard"><div class="tl">Обсадная труба</div><div class="tv" id="tCasing">0.0 м (0 с.)</div></div>
+      <div class="tcard"><div class="tl">Опережение</div><div class="tv ok" id="tLead">+0.0 м</div></div>
+      <div class="tcard"><div class="tl">Шлам (≤ 5 см)</div><div class="tv ok" id="tSludge">0 см</div></div>
+    </div>
+  </aside>
+</main>
+
+<footer id="bottomDock">
+  <div id="statusStrip">
+    <div id="hintText">Подведите буровую к свае и нажмите «Встать на сваю».</div>
+    <div id="miniTelemetry"></div>
+  </div>
+  <div id="controlsRow"></div>
+</footer>
+
+<!-- MODAL: LEVEL SELECT -->
+<div class="modal-backdrop" id="modalLevels">
+  <div class="modal">
+    <h2><span>Выбор объекта (уровня)</span><button class="icon-btn" data-close-modal>✕</button></h2>
+    <p>Буровая установка <b>SANY SR 250R</b> · полный цикл буронабивных свай по нормам <b>СП 45.13330</b> и <b>СП 24.13330</b>.</p>
+    <div id="levelsList"></div>
+    <div class="modal-actions">
+      <button class="mbtn primary" data-close-modal>Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: TECH CARD СП 45.13330 -->
+<div class="modal-backdrop" id="modalTech">
+  <div class="modal">
+    <h2><span>Техкарта · СП 45.13330 / СП 24.13330</span><button class="icon-btn" data-close-modal>✕</button></h2>
+    <ul class="snip-list">
+      <li><b>Инвентарная обсадка (секции по 3 м):</b> первой устанавливается ножевая секция, далее секции стыкуются замками. В неустойчивых и водоносных слоях башмак обсадки обязан <b>опережать забой</b>, иначе стенки скважины осыпаются.</li>
+      <li><b>Подбор инструмента:</b> Шнек — суглинок/насыпной; Ковш — водоносный песок, плотная глина и <b>зачистка забоя</b>; Скальный бур — заделка в коренную скалу.</li>
+      <li><b>Зачистка забоя:</b> перед спуском армокаркаса толщина шлама на дне скважины не должна превышать <b>5 см</b>.</li>
+      <li><b>Бетонирование методом ВПТ:</b> бетон подаётся снизу вверх. Конец бетонолитной трубы должен оставаться заглублённым в бетон не менее чем на <b>1.5–2.0 м</b> (и не глубже 6 м).</li>
+      <li><b>Поэтапное извлечение обсадки:</b> секции по 3 м снимаются по мере подъёма бетона так, чтобы башмак оставался ниже уровня бетона, но не застрял («прихват»).</li>
+      <li><b>Буросекущие сваи (Уровень 3):</b> сначала бурятся и бетонируются <b>первичные неармированные сваи (П-1, П-2, П-3)</b>, затем между ними — <b>секущие армированные (С-1, С-2)</b> с подрезкой бетона соседних свай на 220 мм.</li>
+    </ul>
+    <div class="modal-actions">
+      <button class="mbtn primary" data-close-modal>Понятно</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: LEVEL COMPLETE -->
+<div class="modal-backdrop" id="modalComplete">
+  <div class="modal" style="text-align:center;">
+    <h2 style="justify-content:center;" id="lcTitle">🏆 Объект сдан!</h2>
+    <div id="lcStars" style="font-size:32px;color:#f5b800;margin:6px 0;">★★★</div>
+    <p id="lcSummary"></p>
+    <div class="modal-actions" style="justify-content:center;">
+      <button class="mbtn" id="btnReplayLevel">Повторить</button>
+      <button class="mbtn primary" id="btnNextLevel">Следующий уровень →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+
+/* ============================================================================
+   СВАЯ · БУРОВАЯ R-250 PRO — CORE ENGINE, PHYSICS & СП 45.13330 WORKFLOW
+   ============================================================================ */
+const STORAGE_KEY = 'svaya_r250_pro_v2';
+
+const LEVELS = [
+  {
+    id: 1,
+    code: 'Ур. 1',
+    name: 'Линейное свайное поле',
+    shortDesc: '4 буронабивные сваи Ø1020 мм в ряд · глубина 12 м · базовый цикл с обсадкой и ВПТ',
+    badge: 'ЛИНИЯ · 4 СВАИ',
+    diameter: 1.02,
+    targetDepth: 12.0,
+    rockEmbed: 1.5,
+    secant: false,
+    strata: [
+      { from: 0, to: 2.2, name: 'Насыпной грунт', type: 'fill', color: '#7c5c3e', unstable: true, hardness: 0.55, bestTool: 'auger' },
+      { from: 2.2, to: 6.5, name: 'Суглинок тугопл.', type: 'loam', color: '#9c6b43', unstable: false, hardness: 0.9, bestTool: 'auger' },
+      { from: 6.5, to: 10.5, name: 'Глина плотная', type: 'clay', color: '#6b4c38', unstable: false, hardness: 1.25, bestTool: 'bucket' },
+      { from: 10.5, to: 13.5, name: 'Известняк (скала)', type: 'rock', color: '#64707d', unstable: false, hardness: 2.1, bestTool: 'rock' }
+    ],
+    piles: [
+      { id: 1, label: 'С-1', wx: -5.4, wy: 0.0, role: 'standard', reinforced: true },
+      { id: 2, label: 'С-2', wx: -1.8, wy: 0.0, role: 'standard', reinforced: true },
+      { id: 3, label: 'С-3', wx:  1.8, wy: 0.0, role: 'standard', reinforced: true },
+      { id: 4, label: 'С-4', wx:  5.4, wy: 0.0, role: 'standard', reinforced: true }
+    ],
+    rigStart: { wx: -8.6, wy: 2.4, angle: -0.25 }
+  },
+  {
+    id: 2,
+    code: 'Ур. 2',
+    name: 'Свайное поле (сетка 2×3)',
+    shortDesc: '6 свай Ø1020 мм в 2 ряда · глубина 15 м · водоносный песок (опережение обсадки ≥ 1.5 м!)',
+    badge: 'СЕТКА 2×3 · ВОДОНОС',
+    diameter: 1.02,
+    targetDepth: 15.0,
+    rockEmbed: 2.0,
+    secant: false,
+    strata: [
+      { from: 0, to: 2.0, name: 'Насыпной грунт', type: 'fill', color: '#7a593c', unstable: true, hardness: 0.55, bestTool: 'auger' },
+      { from: 2.0, to: 5.5, name: 'Суглинок', type: 'loam', color: '#9c6d45', unstable: false, hardness: 0.95, bestTool: 'auger' },
+      { from: 5.5, to: 9.2, name: 'Водоносный песок', type: 'water_sand', color: '#c4a66a', unstable: true, water: true, hardness: 0.85, bestTool: 'bucket' },
+      { from: 9.2, to: 13.0, name: 'Глина плотная', type: 'clay', color: '#5d4333', unstable: false, hardness: 1.35, bestTool: 'bucket' },
+      { from: 13.0, to: 16.5, name: 'Скала (гранитоид)', type: 'rock', color: '#5c6672', unstable: false, hardness: 2.35, bestTool: 'rock' }
+    ],
+    piles: [
+      { id: 1, label: 'А-1', wx: -4.2, wy: -2.6, role: 'standard', reinforced: true },
+      { id: 2, label: 'А-2', wx:  0.0, wy: -2.6, role: 'standard', reinforced: true },
+      { id: 3, label: 'А-3', wx:  4.2, wy: -2.6, role: 'standard', reinforced: true },
+      { id: 4, label: 'Б-1', wx: -4.2, wy:  2.4, role: 'standard', reinforced: true },
+      { id: 5, label: 'Б-2', wx:  0.0, wy:  2.4, role: 'standard', reinforced: true },
+      { id: 6, label: 'Б-3', wx:  4.2, wy:  2.4, role: 'standard', reinforced: true }
+    ],
+    rigStart: { wx: -8.5, wy: 4.5, angle: -0.4 }
+  },
+  {
+    id: 3,
+    code: 'Ур. 3',
+    name: 'Буросекущие сваи (Стена в грунте)',
+    shortDesc: '5 свай с перехлёстом 220 мм · сначала 3 первичные бетонные (П1–П3), затем 2 секущие армированные (С1–С2) с врезкой в скалу',
+    badge: 'БУРОСЕКУЩИЕ · СП 45',
+    diameter: 1.02,
+    targetDepth: 15.0,
+    rockEmbed: 2.0,
+    secant: true,
+    strata: [
+      { from: 0, to: 2.2, name: 'Насыпной грунт', type: 'fill', color: '#7a593c', unstable: true, hardness: 0.6, bestTool: 'auger' },
+      { from: 2.2, to: 6.2, name: 'Водоносный песок', type: 'water_sand', color: '#c4a66a', unstable: true, water: true, hardness: 0.9, bestTool: 'bucket' },
+      { from: 6.2, to: 13.0, name: 'Суглинок / валуны', type: 'clay', color: '#6b4d3a', unstable: false, hardness: 1.45, bestTool: 'bucket' },
+      { from: 13.0, to: 16.5, name: 'Коренная скала', type: 'rock', color: '#54606e', unstable: false, hardness: 2.5, bestTool: 'rock' }
+    ],
+    // Tight 1.35 world-unit spacing (visually overlapping Ø1.02m secant piles!)
+    piles: [
+      { id: 1, label: 'П-1', wx: -3.6, wy: 0.0, role: 'primary', reinforced: false, order: 1 },
+      { id: 2, label: 'С-1', wx: -1.8, wy: 0.0, role: 'secondary', reinforced: true, order: 2, requires: [1, 3] },
+      { id: 3, label: 'П-2', wx:  0.0, wy: 0.0, role: 'primary', reinforced: false, order: 1 },
+      { id: 4, label: 'С-2', wx:  1.8, wy: 0.0, role: 'secondary', reinforced: true, order: 2, requires: [3, 5] },
+      { id: 5, label: 'П-3', wx:  3.6, wy: 0.0, role: 'primary', reinforced: false, order: 1 }
+    ],
+    rigStart: { wx: -7.5, wy: 3.2, angle: -0.35 }
+  }
+];
+
+/* ---------- WEB AUDIO SYNTHESIZER ---------- */
+class SoundEngine {
+  constructor() {
+    this.ctx = null;
+    this.muted = false;
+    this.engineOsc = null;
+    this.engineGain = null;
+    this.drillOsc = null;
+    this.drillGain = null;
+    this.started = false;
+  }
+  init() {
+    if (this.started || this.muted) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      this.ctx = new AC();
+      // Diesel engine drone
+      this.engineOsc = this.ctx.createOscillator();
+      this.engineOsc.type = 'sawtooth';
+      this.engineOsc.frequency.value = 46;
+      const lp = this.ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 140;
+      this.engineGain = this.ctx.createGain();
+      this.engineGain.gain.value = 0.0;
+      this.engineOsc.connect(lp);
+      lp.connect(this.engineGain);
+      this.engineGain.connect(this.ctx.destination);
+      this.engineOsc.start();
+
+      // Drilling rumble
+      this.drillOsc = this.ctx.createOscillator();
+      this.drillOsc.type = 'triangle';
+      this.drillOsc.frequency.value = 72;
+      this.drillGain = this.ctx.createGain();
+      this.drillGain.gain.value = 0.0;
+      this.drillOsc.connect(this.drillGain);
+      this.drillGain.connect(this.ctx.destination);
+      this.drillOsc.start();
+      this.started = true;
+    } catch (e) {}
+  }
+  setMuted(m) {
+    this.muted = m;
+    if (this.engineGain) this.engineGain.gain.value = 0;
+    if (this.drillGain) this.drillGain.gain.value = 0;
+  }
+  update(load, drilling, inRock) {
+    if (!this.started || this.muted || !this.ctx) return;
+    if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+    const now = this.ctx.currentTime;
+    const baseFreq = 44 + load * 34;
+    this.engineOsc.frequency.setTargetAtTime(baseFreq, now, 0.08);
+    this.engineGain.gain.setTargetAtTime(0.032 + load * 0.025, now, 0.08);
+    this.drillOsc.frequency.setTargetAtTime(inRock ? 105 : 68, now, 0.06);
+    this.drillGain.gain.setTargetAtTime(drilling ? (inRock ? 0.06 : 0.038) : 0, now, 0.06);
+  }
+  playBeep(freq = 520, dur = 0.11, type = 'sine', vol = 0.08) {
+    if (this.muted) return;
+    this.init();
+    if (!this.ctx) return;
+    try {
+      const now = this.ctx.currentTime;
+      const o = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(freq, now);
+      g.gain.setValueAtTime(vol, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      o.connect(g); g.connect(this.ctx.destination);
+      o.start(now); o.stop(now + dur);
+    } catch (e) {}
+  }
+  playClank() {
+    this.playBeep(180, 0.09, 'square', 0.07);
+    setTimeout(() => this.playBeep(260, 0.12, 'triangle', 0.06), 60);
+  }
+  playFanfare() {
+    [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.playBeep(f, 0.18, 'triangle', 0.09), i * 110));
+  }
+  playWarn() {
+    this.playBeep(310, 0.12, 'sawtooth', 0.06);
+  }
+}
+
+const sound = new SoundEngine();
+
+/* ---------- GAME STATE ---------- */
+const state = {
+  levelIdx: 0,
+  level: LEVELS[0],
+  progress: loadProgress(),
+  score: 0,
+  time: 0,
+  cam: { wx: 0, wy: 0, zoom: 1.0, shake: 0 },
+  keys: {},
+  touchHold: {},
+
+  // Rig state (SANY SR 250R)
+  rig: {
+    wx: -8.6, wy: 2.4,
+    angle: -0.25,       // crawler chassis yaw
+    slew: 0,            // upper house relative yaw
+    speed: 0,
+    trackPhase: 0,
+    kellyY: 0,          // 0 = up/surface, positive = meters down
+    rotaryAngle: 0,
+    rotaryRpm: 0,
+    torque: 0,          // 0..100%
+    heat: 0,            // 0..100%
+    overheated: false,
+    crowd: 2,           // 1=Тихо, 2=Норм, 3=Макс
+    tool: 'auger',      // 'auger' | 'bucket' | 'rock'
+    spoilFill: 0,       // 0..100%
+    spoilSpinTimer: 0,
+    lockedPileId: null,
+    stage: 'drive',     // 'drive' | 'drill' | 'cage' | 'pour'
+    casingPressing: false,
+    casingSectionAnim: 0, // 0..1 animation when coupling a new 3m section
+    cageLowering: 0,    // 0..1 progress of rebar cage lowering
+    tremieDepth: 0,     // meters from surface (0 = stowed, targetDepth-0.3 = bottom)
+    pouring: false,
+    exhaustTimer: 0
+  },
+
+  // Active pile work metrics
+  piles: [],
+  activePile: null,
+
+  // Supporting equipment
+  loader: {
+    wx: -9.5, wy: 7.2, angle: -0.35,
+    state: 'idle',      // 'idle' | 'to_mound' | 'scoop' | 'to_dump' | 'dump' | 'return'
+    targetMound: null,
+    boom: 0.15,         // 0=low, 1=high
+    bucketTilt: 0.0,    // -0.4=curl back, 0.7=dump
+    hasLoad: false,
+    wheelPhase: 0,
+    timer: 0
+  },
+  mixer: {
+    wx: -13.5, wy: 9.2, angle: -0.2,
+    state: 'parked',    // 'parked' | 'arriving' | 'ready' | 'pouring' | 'leaving'
+    drumPhase: 0,
+    chuteOut: 0,        // 0..1
+    wheelPhase: 0,
+    concreteLeft: 100
+  },
+  workers: [
+    { wx: -4.2, wy: 3.4, tx: -3.2, ty: 2.8, phase: 0, hat: '#facc15', vest: '#f97316', role: 'стропальщик' },
+    { wx:  2.8, wy: 3.6, tx:  1.8, ty: 2.4, phase: 2.1, hat: '#ffffff', vest: '#84cc16', role: 'мастер' },
+    { wx: -0.8, wy: -3.8, tx: 0.5, ty: -3.2, phase: 4.3, hat: '#facc15', vest: '#f97316', role: 'помощник' }
+  ],
+
+  // World persistent details
+  tracks: [],           // { wx, wy, angle }
+  mounds: [],           // { id, wx, wy, size }
+  particles: [],        // dust, soil, sparks, water, exhaust, concrete
+  clouds: [
+    { x: 0.12, y: 0.06, w: 140, sp: 0.004 },
+    { x: 0.48, y: 0.04, w: 190, sp: 0.003 },
+    { x: 0.82, y: 0.08, w: 120, sp: 0.005 }
+  ],
+
+  // Notifications & warnings
+  toasts: [],
+  lastWarnTime: 0,
+  levelCompleteShown: false
+};
+
+function loadProgress() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : { stars: {}, bestScore: {} };
+  } catch { return { stars: {}, bestScore: {} }; }
+}
+function saveProgress() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.progress)); } catch {}
+}
+
+function addToast(msg, kind = 'info', duration = 3.2) {
+  // avoid duplicate immediate spam
+  if (state.toasts.length && state.toasts[state.toasts.length - 1].msg === msg) return;
+  state.toasts.push({ msg, kind, life: duration, maxLife: duration });
+  if (state.toasts.length > 1) state.toasts.shift();
+}
+
+function spawnParticle(wx, wy, wz, vx, vy, vz, color, size, life, gravity = 7.5) {
+  if (state.particles.length > 260) state.particles.shift();
+  state.particles.push({ wx, wy, wz, vx, vy, vz, color, size, life, maxLife: life, gravity });
+}
+
+function getStratumAt(depth) {
+  const strata = state.level.strata;
+  for (let i = 0; i < strata.length; i++) {
+    if (depth >= strata[i].from && depth < strata[i].to) return strata[i];
+  }
+  return strata[strata.length - 1];
+}
+
+function isPileUnlocked(pile) {
+  if (!state.level.secant) return true;
+  if (pile.role === 'primary') return true;
+  // Secondary secant pile unlocks only after both adjacent primary piles are concreted!
+  return (pile.requires || []).every(reqId => {
+    const p = state.piles.find(x => x.id === reqId);
+    return p && p.status === 'done';
+  });
+}
+
+function initLevel(idx) {
+  state.levelIdx = idx;
+  state.level = LEVELS[idx];
+  state.score = 0;
+  state.levelCompleteShown = false;
+  state.tracks = [];
+  state.mounds = [];
+  state.particles = [];
+  state.toasts = [];
+
+  state.piles = state.level.piles.map(p => ({
+    ...p,
+    status: 'todo',       // 'todo' | 'active' | 'done'
+    depth: 0,             // drilled depth in meters
+    casingDepth: 0,       // casing shoe depth in meters
+    casingSections: 0,    // number of 3m sections coupled
+    sludge: 0,            // bottom sludge in cm (СП 45: <= 5 cm before cage/pour!)
+    verticality: 99.6,    // % (СП 45 <= 1% deviation)
+    wallWarnings: 0,
+    cageInstalled: false,
+    concreteDepth: 0,     // height of concrete column from bottom in meters (0..targetDepth)
+    concreteLevel: state.level.targetDepth, // depth from surface to concrete top
+    tremieWarnings: 0,
+    casingPullWarnings: 0,
+    stars: 0
+  }));
+
+  const rs = state.level.rigStart;
+  Object.assign(state.rig, {
+    wx: rs.wx, wy: rs.wy, angle: rs.angle, slew: 0, speed: 0,
+    kellyY: 0, rotaryAngle: 0, rotaryRpm: 0, torque: 0, heat: 0,
+    overheated: false, crowd: 2, tool: 'auger', spoilFill: 0,
+    spoilSpinTimer: 0, lockedPileId: null, stage: 'drive',
+    casingPressing: false, casingSectionAnim: 0, cageLowering: 0,
+    tremieDepth: 0, pouring: false
+  });
+  state.activePile = null;
+
+  Object.assign(state.loader, {
+    wx: -9.8, wy: 6.8, angle: -0.35, state: 'idle',
+    targetMound: null, boom: 0.18, bucketTilt: 0, hasLoad: false, timer: 0
+  });
+  Object.assign(state.mixer, {
+    wx: -13.2, wy: 8.6, angle: -0.18, state: 'parked',
+    chuteOut: 0, concreteLeft: 100
+  });
+
+  state.cam.wx = rs.wx * 0.4;
+  state.cam.wy = rs.wy * 0.4;
+  addToast(`${state.level.code}: ${state.level.name} — подведите буровую к свае`, 'info', 4.0);
+  if (typeof renderUI === 'function') renderUI();
+}
+
+// Compute the world position of the rig's mast / kelly axis (slightly forward of chassis center)
+function getKellyWorldPos() {
+  const totalAng = state.rig.angle + state.rig.slew;
+  const mastOffset = 1.65;
+  return {
+    wx: state.rig.wx + Math.cos(totalAng) * mastOffset,
+    wy: state.rig.wy + Math.sin(totalAng) * mastOffset
+  };
+}
+
+function getNearestAvailablePile() {
+  const kp = getKellyWorldPos();
+  let best = null, bestD = Infinity;
+  for (const p of state.piles) {
+    if (p.status === 'done') continue;
+    if (!isPileUnlocked(p)) continue;
+    const d = Math.hypot(p.wx - kp.wx, p.wy - kp.wy);
+    if (d < bestD) { bestD = d; best = p; }
+  }
+  return { pile: best, dist: bestD };
+}
+
+/* ---------- PLAYER ACTIONS ---------- */
+function actionLockOnPile() {
+  if (state.rig.stage !== 'drive') return;
+  const { pile, dist } = getNearestAvailablePile();
+  if (!pile) {
+    if (state.level.secant) addToast('Сначала выполните первичные бетонные сваи (П-1, П-2, П-3)!', 'warn');
+    return;
+  }
+  if (dist > 1.35) {
+    addToast(`Подведите ось келли ближе к свае ${pile.label} (сейчас ${dist.toFixed(1)} м)`, 'warn');
+    return;
+  }
+  // Smooth snap onto pile axis
+  const totalAng = state.rig.angle + state.rig.slew;
+  state.rig.wx = pile.wx - Math.cos(totalAng) * 1.65;
+  state.rig.wy = pile.wy - Math.sin(totalAng) * 1.65;
+  state.rig.speed = 0;
+  state.rig.lockedPileId = pile.id;
+  state.activePile = pile;
+  pile.status = 'active';
+  state.rig.stage = 'drill';
+  state.rig.kellyY = 0;
+  state.rig.spoilFill = 0;
+  state.rig.tremieDepth = 0;
+  state.rig.cageLowering = 0;
+  sound.playClank();
+  addToast(`Свая ${pile.label}: наведение выполнено! Начните с ножевой секции обсадки (+3 м)`, 'ok', 3.6);
+  renderUI();
+}
+
+function actionAddCasingSection() {
+  const p = state.activePile;
+  if (!p || state.rig.stage !== 'drill') return;
+  const maxSections = Math.ceil(state.level.targetDepth / 3);
+  if (p.casingSections >= maxSections) {
+    addToast('Достигнута максимальная глубина обсадки для этой сваи', 'info');
+    return;
+  }
+  if (state.rig.kellyY > 0.6) {
+    addToast('Сначала поднимите буровой инструмент наверх (↑), чтобы накрутить секцию обсадки!', 'warn');
+    return;
+  }
+  p.casingSections += 1;
+  state.rig.casingSectionAnim = 1.0;
+  sound.playClank();
+  const secType = p.casingSections === 1 ? 'Ножевая секция (3 м)' : `Секция №${p.casingSections} (замковый стык, +3 м)`;
+  addToast(`${secType} пристыкована! Зажмите «Задавить обсадку»`, 'ok', 2.8);
+  renderUI();
+}
+
+function actionSetTool(tool) {
+  if (state.rig.kellyY > 0.6) {
+    addToast('Поднимите инструмент на поверхность (↑) для смены бура', 'warn');
+    return;
+  }
+  state.rig.tool = tool;
+  sound.playClank();
+  const names = { auger: 'Шнек (глина/суглинок)', bucket: 'Ковшовый бур (песок/зачистка)', rock: 'Скальный бур (известняк/скала)' };
+  addToast('Установлен: ' + names[tool], 'info', 2.2);
+  renderUI();
+}
+
+function actionSetCrowd(c) {
+  state.rig.crowd = c;
+  sound.playBeep(360 + c * 90, 0.06);
+  renderUI();
+}
+
+function actionSpinOff() {
+  if (state.rig.stage !== 'drill') return;
+  if (state.rig.kellyY > 0.7) {
+    addToast('Поднимите бур на поверхность (↑) перед сбросом грунта!', 'warn');
+    return;
+  }
+  if (state.rig.spoilFill < 10) {
+    addToast('Бур уже пустой', 'info', 1.6);
+    return;
+  }
+  state.rig.spoilSpinTimer = 0.85;
+  sound.playBeep(190, 0.25, 'sawtooth', 0.05);
+  // Spawn spoil mound nearby for the wheel loader!
+  const kp = getKellyWorldPos();
+  const sideAng = state.rig.angle + state.rig.slew + 1.05;
+  const mx = kp.wx + Math.cos(sideAng) * 2.1;
+  const my = kp.wy + Math.sin(sideAng) * 2.1;
+  const existing = state.mounds.find(m => Math.hypot(m.wx - mx, m.wy - my) < 1.3);
+  if (existing) {
+    existing.size = Math.min(1.6, existing.size + 0.38);
+  } else {
+    state.mounds.push({ id: Date.now() + Math.random(), wx: mx, wy: my, size: 0.55 });
+  }
+  // Burst of soil particles
+  for (let i = 0; i < 22; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const sp = 1.4 + Math.random() * 2.6;
+    spawnParticle(kp.wx, kp.wy, 1.8, Math.cos(a) * sp, Math.sin(a) * sp, 1.5 + Math.random() * 2, '#6b472b', 3 + Math.random() * 3.5, 0.75 + Math.random() * 0.45);
+  }
+  state.rig.spoilFill = 0;
+  addToast('Грунт сброшен в отвал — погрузчик уже едет на уборку', 'info', 2.2);
+  renderUI();
+}
+
+function actionProceedToCageOrPour() {
+  const p = state.activePile;
+  if (!p || state.rig.stage !== 'drill') return;
+  if (p.depth < state.level.targetDepth - 0.08) {
+    addToast(`Недобур! Пройдено ${p.depth.toFixed(1)} м из ${state.level.targetDepth.toFixed(1)} м (требуется заделка в скалу)`, 'warn');
+    return;
+  }
+  if (state.rig.kellyY > 0.6) {
+    addToast('Поднимите буровой инструмент на поверхность (↑)', 'warn');
+    return;
+  }
+  if (p.sludge > 5.0) {
+    addToast(`На забое ${p.sludge.toFixed(0)} см шлама (норма СП 45 ≤ 5 см)! Зачистите забой ковшовым буром.`, 'warn', 3.5);
+    return;
+  }
+  if (p.reinforced) {
+    state.rig.stage = 'cage';
+    state.rig.cageLowering = 0;
+    sound.playClank();
+    addToast('Забой принят! Опустите армокаркас с центраторами в скважину.', 'ok', 3.2);
+  } else {
+    // Primary secant pile = unreinforced concrete!
+    p.cageInstalled = false;
+    enterPourStage();
+  }
+  renderUI();
+}
+
+function enterPourStage() {
+  const p = state.activePile;
+  state.rig.stage = 'pour';
+  state.rig.tremieDepth = 0;
+  state.rig.pouring = false;
+  p.concreteDepth = 0;
+  p.concreteLevel = state.level.targetDepth;
+  // Summon concrete mixer truck!
+  state.mixer.state = 'arriving';
+  state.mixer.concreteLeft = 100;
+  sound.playClank();
+  addToast('Этап ВПТ: опустите бетонолитную трубу на забой — автобетоносмеситель уже подъезжает!', 'ok', 3.6);
+  renderUI();
+}
+
+function actionLowerTremie() {
+  const p = state.activePile;
+  if (!p || state.rig.stage !== 'pour') return;
+  if (state.rig.tremieDepth < 1.0) {
+    state.rig.tremieDepth = state.level.targetDepth - 0.3;
+    sound.playClank();
+    addToast(`ВПТ опущена до ${state.rig.tremieDepth.toFixed(1)} м (0.3 м от забоя). Подавайте бетон!`, 'ok', 2.8);
+    renderUI();
+  }
+}
+
+function actionLiftTremie() {
+  const p = state.activePile;
+  if (!p || state.rig.stage !== 'pour') return;
+  const newDepth = Math.max(0, state.rig.tremieDepth - 2.0);
+  // Check СП 45 rule: tremie tip must remain submerged >= 1.5m in concrete (unless concrete is near surface < 1.8m)
+  const submergenceAfter = newDepth - p.concreteLevel;
+  if (p.concreteLevel > 1.5 && submergenceAfter < 1.2) {
+    p.tremieWarnings += 1;
+    sound.playWarn();
+    addToast('⚠️ Опасно! Подъём ВПТ оголит конец трубы (СП 45: заглубление ≥ 1.5 м в бетон)!', 'warn', 3.2);
+    return;
+  }
+  state.rig.tremieDepth = newDepth;
+  sound.playClank();
+  addToast(`Секция ВПТ снята: конец трубы на ${state.rig.tremieDepth.toFixed(1)} м`, 'info', 2.0);
+  renderUI();
+}
+
+function actionExtractCasingSection() {
+  const p = state.activePile;
+  if (!p || state.rig.stage !== 'pour') return;
+  if (p.casingSections <= 0 || p.casingDepth <= 0.1) {
+    addToast('Все секции обсадной трубы уже извлечены', 'info', 2.0);
+    return;
+  }
+  const newCasingDepth = Math.max(0, p.casingDepth - 3.0);
+  // СП 45 rule: casing shoe must stay below concrete surface (except final pull near top)
+  if (p.concreteLevel > 1.8 && newCasingDepth < p.concreteLevel + 0.5) {
+    p.casingPullWarnings += 1;
+    sound.playWarn();
+    addToast('⚠️ Нельзя! Башмак обсадки выйдет выше уровня бетона — риск обвала грунта в бетон!', 'warn', 3.4);
+    return;
+  }
+  p.casingDepth = newCasingDepth;
+  p.casingSections = Math.max(0, p.casingSections - 1);
+  state.rig.casingSectionAnim = 1.0;
+  sound.playClank();
+  addToast(`Извлечена секция обсадки (-3 м). Башмак на ${p.casingDepth.toFixed(1)} м`, 'ok', 2.4);
+  renderUI();
+}
+
+function completeActivePile() {
+  const p = state.activePile;
+  if (!p) return;
+  p.status = 'done';
+  // Calculate СП 45 quality stars (1..3)
+  const penalties = p.wallWarnings + p.tremieWarnings + p.casingPullWarnings;
+  p.stars = penalties === 0 ? 3 : penalties <= 2 ? 2 : 1;
+  const pts = 500 + p.stars * 150;
+  state.score += pts;
+
+  state.rig.lockedPileId = null;
+  state.activePile = null;
+  state.rig.stage = 'drive';
+  state.rig.pouring = false;
+  state.rig.tremieDepth = 0;
+  state.mixer.state = 'leaving';
+  sound.playFanfare();
+
+  const remaining = state.piles.filter(x => x.status !== 'done').length;
+  if (remaining === 0) {
+    // Level complete!
+    const avgStars = Math.round(state.piles.reduce((a, b) => a + b.stars, 0) / state.piles.length);
+    const prev = state.progress.stars[state.level.id] || 0;
+    if (avgStars > prev) state.progress.stars[state.level.id] = avgStars;
+    const prevBest = state.progress.bestScore[state.level.id] || 0;
+    if (state.score > prevBest) state.progress.bestScore[state.level.id] = state.score;
+    saveProgress();
+    state.levelCompleteShown = true;
+    setTimeout(() => openLevelCompleteModal(avgStars), 550);
+  } else {
+    const extra = state.level.secant && p.role === 'primary'
+      ? ' Проверьте — после первичных откроются секущие (С-1, С-2)!'
+      : '';
+    addToast(`✅ Свая ${p.label} принята по СП 45 (${'★'.repeat(p.stars)}) +${pts} очков!${extra}`, 'ok', 4.2);
+  }
+  renderUI();
+}
+
+/* ---------- MAIN SIMULATION TICK ---------- */
+function tick(dt) {
+  state.time += dt;
+  const rig = state.rig;
+  const p = state.activePile;
+
+  // Drift clouds
+  for (const c of state.clouds) {
+    c.x += c.sp * dt;
+    if (c.x > 1.15) c.x = -0.18;
+  }
+
+  // Toast lifetimes
+  for (let i = state.toasts.length - 1; i >= 0; i--) {
+    state.toasts[i].life -= dt;
+    if (state.toasts[i].life <= 0) state.toasts.splice(i, 1);
+  }
+
+  // Camera shake decay
+  if (state.cam.shake > 0) state.cam.shake = Math.max(0, state.cam.shake - dt * 18);
+
+  // Casing animation decay
+  if (rig.casingSectionAnim > 0) rig.casingSectionAnim = Math.max(0, rig.casingSectionAnim - dt * 1.8);
+
+  let engineLoad = 0.08;
+  let isDrillingNow = false;
+  let inRockNow = false;
+
+  // === STAGE: DRIVE ===
+  if (rig.stage === 'drive') {
+    const fwd = (state.keys['KeyW'] || state.keys['ArrowUp'] || state.touchHold['fwd']) ? 1 : 0;
+    const rev = (state.keys['KeyS'] || state.keys['ArrowDown'] || state.touchHold['rev']) ? 1 : 0;
+    const left = (state.keys['KeyA'] || state.keys['ArrowLeft'] || state.touchHold['left']) ? 1 : 0;
+    const right = (state.keys['KeyD'] || state.keys['ArrowRight'] || state.touchHold['right']) ? 1 : 0;
+    const slewL = (state.keys['KeyQ'] || state.touchHold['slewL']) ? 1 : 0;
+    const slewR = (state.keys['KeyE'] || state.touchHold['slewR']) ? 1 : 0;
+
+    const targetSp = (fwd - rev) * 2.8;
+    rig.speed += (targetSp - rig.speed) * Math.min(1, dt * 6.5);
+    const turn = (right - left) * 1.15;
+    if (Math.abs(turn) > 0.01) {
+      rig.angle += turn * dt;
+      rig.trackPhase += turn * dt * 2.2;
+      engineLoad = Math.max(engineLoad, 0.45);
+    }
+    if (slewL || slewR) {
+      rig.slew += (slewR - slewL) * 1.1 * dt;
+      engineLoad = Math.max(engineLoad, 0.35);
+    }
+    if (Math.abs(rig.speed) > 0.03) {
+      rig.wx = Math.max(-11.5, Math.min(10.5, rig.wx + Math.cos(rig.angle) * rig.speed * dt));
+      rig.wy = Math.max(-6.5, Math.min(7.2, rig.wy + Math.sin(rig.angle) * rig.speed * dt));
+      rig.trackPhase += rig.speed * dt * 2.8;
+      engineLoad = Math.max(engineLoad, 0.55 + Math.abs(rig.speed) * 0.12);
+
+      // Persistent crawler track marks
+      const last = state.tracks[state.tracks.length - 1];
+      if (!last || Math.hypot(last.wx - rig.wx, last.wy - rig.wy) > 0.42) {
+        state.tracks.push({ wx: rig.wx, wy: rig.wy, angle: rig.angle });
+        if (state.tracks.length > 260) state.tracks.shift();
+      }
+      // Track dust particles
+      if (Math.random() < dt * 14) {
+        spawnParticle(rig.wx + (Math.random() - 0.5) * 1.2, rig.wy + (Math.random() - 0.5) * 1.2, 0.1,
+          (Math.random() - 0.5) * 0.6, (Math.random() - 0.5) * 0.6, 0.5 + Math.random() * 0.6,
+          'rgba(186,158,124,0.65)', 3 + Math.random() * 3, 0.7, -0.4);
+      }
+    }
+    rig.rotaryRpm *= Math.max(0, 1 - dt * 5);
+    rig.torque *= Math.max(0, 1 - dt * 5);
+    rig.heat = Math.max(0, rig.heat - dt * 16);
+  }
+
+  // === STAGE: DRILL & CASING ===
+  else if (rig.stage === 'drill' && p) {
+    const drillDown = !!(state.keys['ArrowDown'] || state.keys['KeyS'] || state.touchHold['drill']);
+    const hoistUp = !!(state.keys['ArrowUp'] || state.keys['KeyW'] || state.touchHold['hoist']);
+    const pressCasing = !!(state.keys['KeyC'] || state.touchHold['casing']);
+
+    // Spin-off animation
+    if (rig.spoilSpinTimer > 0) {
+      rig.spoilSpinTimer = Math.max(0, rig.spoilSpinTimer - dt);
+      rig.rotaryRpm = 85;
+      rig.rotaryAngle += dt * 22;
+      engineLoad = 0.65;
+    }
+
+    // Pressing sectional casing into ground
+    if (pressCasing) {
+      const maxForSections = Math.min(state.level.targetDepth - 0.5, p.casingSections * 3.0);
+      if (p.casingSections === 0) {
+        if (state.time - state.lastWarnTime > 2.2) {
+          state.lastWarnTime = state.time;
+          addToast('Сначала пристыкуйте ножевую секцию (+ Секция 3м)!', 'warn', 2.2);
+        }
+      } else if (p.casingDepth < maxForSections) {
+        const strat = getStratumAt(p.casingDepth);
+        const pressRate = strat.type === 'rock' ? 0.35 : (1.15 / Math.sqrt(strat.hardness));
+        p.casingDepth = Math.min(maxForSections, p.casingDepth + pressRate * dt);
+        rig.rotaryRpm = 18;
+        rig.rotaryAngle += dt * 3.8 * Math.sin(state.time * 5); // oscillating casing drive!
+        rig.torque = Math.min(82, 40 + strat.hardness * 20);
+        engineLoad = 0.78;
+        isDrillingNow = true;
+      } else if (state.time - state.lastWarnTime > 2.2) {
+        state.lastWarnTime = state.time;
+        addToast(`Секция задавлена до ${p.casingDepth.toFixed(1)} м. Нажмите «+ Секция 3м» для наращивания.`, 'info', 2.5);
+      }
+    }
+
+    // Hoisting kelly bar up
+    else if (hoistUp) {
+      rig.kellyY = Math.max(0, rig.kellyY - 4.4 * dt);
+      rig.rotaryRpm = 10;
+      rig.rotaryAngle += dt * 2.5;
+      rig.torque = 18;
+      engineLoad = 0.5;
+      rig.heat = Math.max(0, rig.heat - dt * 14);
+    }
+
+    // Drilling downward
+    else if (drillDown && !rig.overheated) {
+      if (rig.spoilFill >= 99.5) {
+        if (state.time - state.lastWarnTime > 2.0) {
+          state.lastWarnTime = state.time;
+          sound.playWarn();
+          addToast('Бур полон грунта (100%)! Поднимите (↑) и нажмите «Сброс грунта»', 'warn', 2.4);
+        }
+      } else {
+        const atBottom = rig.kellyY >= p.depth - 0.12;
+        if (!atBottom) {
+          // Lowering through already drilled hole
+          rig.kellyY = Math.min(p.depth, rig.kellyY + 5.2 * dt);
+          rig.rotaryRpm = 14;
+          rig.rotaryAngle += dt * 4;
+          rig.torque = 15;
+          engineLoad = 0.35;
+        } else {
+          // Actively cutting soil or cleaning bottom sludge!
+          const strat = getStratumAt(p.depth);
+          inRockNow = strat.type === 'rock';
+          isDrillingNow = true;
+          const kp = getKellyWorldPos();
+
+          // Check bottom cleaning mode (when already at targetDepth and sludge > 0)
+          if (p.depth >= state.level.targetDepth - 0.05) {
+            if (p.sludge > 0.5) {
+              const cleanEff = rig.tool === 'bucket' ? 14.0 : 4.5;
+              p.sludge = Math.max(0, p.sludge - cleanEff * dt);
+              rig.spoilFill = Math.min(100, rig.spoilFill + 9 * dt);
+              rig.rotaryRpm = 24;
+              rig.rotaryAngle += dt * 7;
+              rig.torque = 32;
+              engineLoad = 0.55;
+              if (p.sludge <= 5.0 && p.sludge + cleanEff * dt > 5.0) {
+                addToast('✅ Забой зачищен (шлам ≤ 5 см по СП 45)! Поднимите бур и переходите к каркасу/бетону.', 'ok', 3.4);
+              }
+            } else if (state.time - state.lastWarnTime > 2.2) {
+              state.lastWarnTime = state.time;
+              addToast('Проектная глубина достигнута и забой чист! Поднимите бур (↑) и нажмите «Далее».', 'ok', 2.6);
+            }
+          } else {
+            // Active penetration
+            let toolFactor = 1.0;
+            if (strat.type === 'rock') {
+              toolFactor = rig.tool === 'rock' ? 1.0 : 0.16;
+              if (rig.tool !== 'rock' && state.time - state.lastWarnTime > 2.6) {
+                state.lastWarnTime = state.time;
+                sound.playWarn();
+                addToast('⚠️ Коренная скала! Переключите инструмент на «Скальный бур»!', 'warn', 2.8);
+              }
+            } else if (strat.type === 'water_sand') {
+              toolFactor = rig.tool === 'bucket' ? 1.15 : 0.65;
+            } else if (strat.bestTool === rig.tool) {
+              toolFactor = 1.18;
+            }
+
+            // Secant secondary pile cutting into adjacent primary concrete adds resistance
+            const secantExtra = (state.level.secant && p.role === 'secondary') ? 1.25 : 1.0;
+            const crowdMult = rig.crowd === 1 ? 0.65 : rig.crowd === 2 ? 1.0 : 1.42;
+            const rate = (0.95 * crowdMult * toolFactor) / (strat.hardness * secantExtra);
+
+            p.depth = Math.min(state.level.targetDepth, p.depth + rate * dt);
+            rig.kellyY = p.depth;
+            rig.spoilFill = Math.min(100, rig.spoilFill + rate * 34 * dt);
+
+            // Torque & Heat physics
+            const targetTorque = Math.min(100, 26 + strat.hardness * 24 * crowdMult * (rig.tool !== strat.bestTool && inRockNow ? 1.55 : 1.0));
+            rig.torque += (targetTorque - rig.torque) * Math.min(1, dt * 6);
+            rig.rotaryRpm = Math.max(8, 38 - rig.torque * 0.24);
+            rig.rotaryAngle += dt * (rig.rotaryRpm * 0.35);
+            engineLoad = 0.5 + rig.torque / 160;
+
+            if (rig.torque > 82) {
+              rig.heat = Math.min(100, rig.heat + (rig.torque - 75) * 1.15 * dt);
+              if (rig.heat >= 100) {
+                rig.overheated = true;
+                sound.playWarn();
+                addToast('🔥 Перегрев вращателя! Снизьте нажим (1 Тихо / 2 Норм) и дайте остыть.', 'warn', 3.2);
+              }
+            } else {
+              rig.heat = Math.max(0, rig.heat - dt * 10);
+            }
+
+            // СП 45.13330: Опережение обсадки check in unstable / water-bearing strata!
+            const casingLead = p.casingDepth - p.depth; // positive = casing shoe ahead of bottom
+            if (strat.unstable && casingLead < 0.0) {
+              p.sludge = Math.min(45, p.sludge + (strat.water ? 7.5 : 4.2) * dt);
+              if (state.time - state.lastWarnTime > 2.5) {
+                state.lastWarnTime = state.time;
+                p.wallWarnings += 1;
+                sound.playWarn();
+                addToast(`⚠️ Осыпание стенок в слое «${strat.name}»! По СП 45 обсадка должна опережать забой!`, 'warn', 3.2);
+              }
+            } else {
+              // normal slight sludge accumulation
+              p.sludge = Math.min(25, p.sludge + 0.55 * dt);
+            }
+
+            // Particles: sparks in rock, water spray in water_sand, soil dust otherwise
+            if (inRockNow) {
+              state.cam.shake = Math.max(state.cam.shake, rig.crowd * 0.9);
+              if (Math.random() < dt * 22) {
+                spawnParticle(kp.wx, kp.wy, 0.3, (Math.random() - 0.5) * 3.5, (Math.random() - 0.5) * 3.5, 2.5 + Math.random() * 2.5,
+                  Math.random() < 0.5 ? '#fde047' : '#fb923c', 2.4, 0.35, 9);
+              }
+            } else if (strat.water && Math.random() < dt * 16) {
+              spawnParticle(kp.wx, kp.wy, 0.25, (Math.random() - 0.5) * 2.2, (Math.random() - 0.5) * 2.2, 1.8 + Math.random() * 1.5,
+                '#7dd3fc', 2.8, 0.45, 7);
+            } else if (Math.random() < dt * 12) {
+              spawnParticle(kp.wx, kp.wy, 0.2, (Math.random() - 0.5) * 1.8, (Math.random() - 0.5) * 1.8, 1.2 + Math.random() * 1.2,
+                strat.color, 3.0, 0.55, 6);
+            }
+          }
+        }
+      }
+    } else {
+      rig.rotaryRpm *= Math.max(0, 1 - dt * 5);
+      rig.torque *= Math.max(0, 1 - dt * 5);
+      rig.heat = Math.max(0, rig.heat - dt * 18);
+      if (rig.overheated && rig.heat < 45) {
+        rig.overheated = false;
+        addToast('Вращатель остыл — можно продолжать бурение', 'ok', 2.0);
+      }
+    }
+  }
+
+  // === STAGE: REBAR CAGE ===
+  else if (rig.stage === 'cage' && p) {
+    const lowerCage = !!(state.keys['ArrowDown'] || state.keys['Space'] || state.touchHold['cage']);
+    if (lowerCage) {
+      rig.cageLowering = Math.min(1, rig.cageLowering + dt * 0.48);
+      engineLoad = 0.42;
+      if (rig.cageLowering >= 1) {
+        p.cageInstalled = true;
+        enterPourStage();
+      }
+    }
+  }
+
+  // === STAGE: POUR (ВПТ + CONCRETE + CASING EXTRACTION) ===
+  else if (rig.stage === 'pour' && p) {
+    const wantPour = !!(state.keys['Space'] || state.keys['ArrowDown'] || state.touchHold['pour']);
+    rig.pouring = false;
+    if (wantPour) {
+      if (rig.tremieDepth < 1.0) {
+        if (state.time - state.lastWarnTime > 2.0) {
+          state.lastWarnTime = state.time;
+          addToast('Сначала опустите бетонолитную трубу ВПТ на забой!', 'warn', 2.2);
+        }
+      } else if (state.mixer.state !== 'ready' && state.mixer.state !== 'pouring') {
+        if (state.time - state.lastWarnTime > 2.0) {
+          state.lastWarnTime = state.time;
+          addToast('Подождите 2 сек — миксер подъезжает к устью скважины...', 'info', 2.0);
+        }
+      } else {
+        // Check if tremie tip is buried too deep (> 6.5m) or casing is buried too deep (> 5.8m)
+        const tremieSub = rig.tremieDepth - p.concreteLevel;
+        const casingSub = p.casingDepth - p.concreteLevel;
+        if (tremieSub > 6.8) {
+          if (state.time - state.lastWarnTime > 2.2) {
+            state.lastWarnTime = state.time;
+            sound.playWarn();
+            addToast('⚠️ ВПТ глубоко в бетоне (>6.5 м)! Поднимите секцию ВПТ перед продолжением!', 'warn', 2.8);
+          }
+        } else if (p.casingSections > 0 && casingSub > 5.8) {
+          if (state.time - state.lastWarnTime > 2.2) {
+            state.lastWarnTime = state.time;
+            sound.playWarn();
+            addToast('⚠️ Риск прихвата обсадной трубы! Извлеките секцию обсадки (-3 м)!', 'warn', 2.8);
+          }
+        } else {
+          rig.pouring = true;
+          state.mixer.state = 'pouring';
+          const pourRate = 1.65; // meters of concrete rise per sec
+          p.concreteDepth = Math.min(state.level.targetDepth, p.concreteDepth + pourRate * dt);
+          p.concreteLevel = Math.max(0, state.level.targetDepth - p.concreteDepth);
+          state.mixer.concreteLeft = Math.max(5, 100 - (p.concreteDepth / state.level.targetDepth) * 90);
+          engineLoad = 0.48;
+
+          // Concrete splash particles at borehole mouth / tremie hopper
+          const kp = getKellyWorldPos();
+          if (Math.random() < dt * 18) {
+            spawnParticle(kp.wx + (Math.random() - 0.5) * 0.3, kp.wy + (Math.random() - 0.5) * 0.3, 1.3,
+              (Math.random() - 0.5) * 0.5, (Math.random() - 0.5) * 0.5, -1.2,
+              '#b8c0c8', 3.2, 0.35, 8);
+          }
+        }
+      }
+    } else if (state.mixer.state === 'pouring') {
+      state.mixer.state = 'ready';
+    }
+
+    // Check completion: concrete reached top (<= 0.15 m from surface) AND all casing extracted!
+    if (p.concreteLevel <= 0.15 && p.casingSections === 0) {
+      completeActivePile();
+    } else if (p.concreteLevel <= 0.15 && p.casingSections > 0 && state.time - state.lastWarnTime > 2.4) {
+      state.lastWarnTime = state.time;
+      addToast('Бетон дошёл до устья! Извлеките оставшиеся секции обсадной трубы!', 'ok', 2.8);
+    }
+  }
+
+  // Rig diesel exhaust puffs
+  rig.exhaustTimer -= dt;
+  if (rig.exhaustTimer <= 0) {
+    rig.exhaustTimer = engineLoad > 0.5 ? 0.14 : 0.38;
+    const totalAng = rig.angle + rig.slew;
+    const ex = rig.wx - Math.cos(totalAng) * 1.1;
+    const ey = rig.wy - Math.sin(totalAng) * 1.1;
+    spawnParticle(ex, ey, 3.05, (Math.random() - 0.5) * 0.4, (Math.random() - 0.5) * 0.4, 1.1 + engineLoad * 0.9,
+      engineLoad > 0.6 ? 'rgba(60,65,75,0.45)' : 'rgba(180,190,200,0.28)', 3.5 + engineLoad * 3, 1.1, -0.35);
+  }
+
+  // Update Wheel Loader AI
+  tickLoader(dt);
+
+  // Update Concrete Mixer Truck AI
+  tickMixer(dt);
+
+  // Update Workers
+  tickWorkers(dt);
+
+  // Update Particles
+  for (let i = state.particles.length - 1; i >= 0; i--) {
+    const pt = state.particles[i];
+    pt.life -= dt;
+    if (pt.life <= 0) { state.particles.splice(i, 1); continue; }
+    pt.wx += pt.vx * dt;
+    pt.wy += pt.vy * dt;
+    pt.wz = Math.max(0, pt.wz + pt.vz * dt);
+    pt.vz -= pt.gravity * dt;
+  }
+
+  // Smooth camera follow rig
+  const targetCamX = rig.wx * 0.65;
+  const targetCamY = rig.wy * 0.65;
+  state.cam.wx += (targetCamX - state.cam.wx) * Math.min(1, dt * 3.5);
+  state.cam.wy += (targetCamY - state.cam.wy) * Math.min(1, dt * 3.5);
+
+  sound.update(engineLoad, isDrillingNow, inRockNow);
+}
+
+function tickLoader(dt) {
+  const L = state.loader;
+  const dumpPos = { wx: -7.6, wy: -2.8 };
+  const homePos = { wx: -9.8, wy: 6.4 };
+
+  const moveToward = (tx, ty, spd, stopDist) => {
+    const dx = tx - L.wx, dy = ty - L.wy;
+    const dist = Math.hypot(dx, dy);
+    if (dist <= stopDist) return true;
+    const desiredAng = Math.atan2(dy, dx);
+    let diff = desiredAng - L.angle;
+    while (diff > Math.PI) diff -= Math.PI * 2;
+    while (diff < -Math.PI) diff += Math.PI * 2;
+    L.angle += diff * Math.min(1, dt * 4.5);
+    const step = Math.min(dist - stopDist, spd * dt);
+    L.wx += Math.cos(L.angle) * step;
+    L.wy += Math.sin(L.angle) * step;
+    L.wheelPhase += step * 3.2;
+    return false;
+  };
+
+  if (L.state === 'idle') {
+    L.boom += (0.18 - L.boom) * dt * 3;
+    L.bucketTilt += (0.0 - L.bucketTilt) * dt * 3;
+    if (state.mounds.length > 0) {
+      L.targetMound = state.mounds[0];
+      L.state = 'to_mound';
+    }
+  } else if (L.state === 'to_mound') {
+    L.boom += (0.06 - L.boom) * dt * 4;
+    L.bucketTilt += (0.05 - L.bucketTilt) * dt * 4;
+    if (!L.targetMound || !state.mounds.includes(L.targetMound)) { L.state = 'return'; return; }
+    if (moveToward(L.targetMound.wx, L.targetMound.wy, 2.5, 1.55)) {
+      L.state = 'scoop';
+      L.timer = 1.1;
+    }
+  } else if (L.state === 'scoop') {
+    L.timer -= dt;
+    L.boom += (0.38 - L.boom) * dt * 3;
+    L.bucketTilt += (-0.38 - L.bucketTilt) * dt * 4;
+    if (L.timer <= 0) {
+      L.hasLoad = true;
+      const idx = state.mounds.indexOf(L.targetMound);
+      if (idx >= 0) state.mounds.splice(idx, 1);
+      L.targetMound = null;
+      L.state = 'to_dump';
+    }
+  } else if (L.state === 'to_dump') {
+    L.boom += (0.45 - L.boom) * dt * 3;
+    L.bucketTilt += (-0.35 - L.bucketTilt) * dt * 3;
+    if (moveToward(dumpPos.wx, dumpPos.wy, 2.6, 1.2)) {
+      L.state = 'dump';
+      L.timer = 1.2;
+    }
+  } else if (L.state === 'dump') {
+    L.timer -= dt;
+    L.boom += (0.85 - L.boom) * dt * 4;
+    L.bucketTilt += (0.72 - L.bucketTilt) * dt * 5;
+    if (L.hasLoad && L.timer < 0.7) {
+      L.hasLoad = false;
+      for (let i = 0; i < 14; i++) {
+        spawnParticle(L.wx + Math.cos(L.angle) * 1.8, L.wy + Math.sin(L.angle) * 1.8, 1.6,
+          (Math.random() - 0.5) * 1.2, (Math.random() - 0.5) * 1.2, 0.2,
+          '#6b472b', 3.5, 0.7, 8);
+      }
+    }
+    if (L.timer <= 0) L.state = 'return';
+  } else if (L.state === 'return') {
+    L.boom += (0.18 - L.boom) * dt * 3;
+    L.bucketTilt += (0.0 - L.bucketTilt) * dt * 3;
+    if (state.mounds.length > 0) { L.targetMound = state.mounds[0]; L.state = 'to_mound'; return; }
+    if (moveToward(homePos.wx, homePos.wy, 2.3, 0.5)) {
+      L.state = 'idle';
+    }
+  }
+}
+
+function tickMixer(dt) {
+  const M = state.mixer;
+  // Drum always rotates slowly when on site, faster when pouring
+  const drumSpeed = M.state === 'pouring' ? 3.2 : (M.state === 'parked' ? 0.5 : 1.3);
+  M.drumPhase += dt * drumSpeed;
+
+  if (M.state === 'arriving' && state.activePile) {
+    const p = state.activePile;
+    const tx = p.wx + 3.2;
+    const ty = p.wy + 2.8;
+    const dx = tx - M.wx, dy = ty - M.wy;
+    const dist = Math.hypot(dx, dy);
+    if (dist > 0.35) {
+      const ang = Math.atan2(dy, dx);
+      let diff = ang - M.angle;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      M.angle += diff * Math.min(1, dt * 3.5);
+      const step = Math.min(dist, 3.1 * dt);
+      M.wx += Math.cos(M.angle) * step;
+      M.wy += Math.sin(M.angle) * step;
+      M.wheelPhase += step * 3.0;
+    } else {
+      // Face away from pile so rear chute aims directly at the borehole!
+      const rearAim = Math.atan2(M.wy - p.wy, M.wx - p.wx);
+      let diff = rearAim - M.angle;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      M.angle += diff * Math.min(1, dt * 5);
+      M.chuteOut = Math.min(1, M.chuteOut + dt * 1.8);
+      if (M.chuteOut >= 0.95) {
+        M.state = 'ready';
+        addToast('🚛 Автобетоносмеситель на позиции! Зажмите «Подать бетон».', 'ok', 2.8);
+        renderUI();
+      }
+    }
+  } else if (M.state === 'leaving') {
+    M.chuteOut = Math.max(0, M.chuteOut - dt * 2.2);
+    const tx = -13.2, ty = 8.6;
+    const dx = tx - M.wx, dy = ty - M.wy;
+    const dist = Math.hypot(dx, dy);
+    if (dist > 0.4) {
+      const ang = Math.atan2(dy, dx);
+      let diff = ang - M.angle;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      M.angle += diff * Math.min(1, dt * 3.5);
+      const step = Math.min(dist, 3.2 * dt);
+      M.wx += Math.cos(M.angle) * step;
+      M.wy += Math.sin(M.angle) * step;
+      M.wheelPhase += step * 3.0;
+    } else {
+      M.state = 'parked';
+      M.angle = -0.18;
+    }
+  }
+}
+
+function tickWorkers(dt) {
+  for (const w of state.workers) {
+    w.phase += dt * 3.5;
+    const dx = w.tx - w.wx, dy = w.ty - w.wy;
+    const d = Math.hypot(dx, dy);
+    if (d > 0.15) {
+      w.wx += (dx / d) * 0.65 * dt;
+      w.wy += (dy / d) * 0.65 * dt;
+    } else if (Math.random() < dt * 0.35) {
+      const anchor = state.activePile || state.piles[0];
+      const ang = Math.random() * Math.PI * 2;
+      const rad = 2.6 + Math.random() * 2.4;
+      w.tx = Math.max(-8, Math.min(8, anchor.wx + Math.cos(ang) * rad));
+      w.ty = Math.max(-5, Math.min(5, anchor.wy + Math.sin(ang) * rad));
+    }
+  }
+}
+
+
+/* ============================================================================
+   СВАЯ · БУРОВАЯ R-250 PRO — HIGH-DPI 2.5D ISOMETRIC & CROSS-SECTION RENDERER
+   ============================================================================ */
+const ISO_X = 32;
+const ISO_Y = 16;
+const ISO_Z = 25;
+
+let groundPatternCanvas = null;
+
+function ensureGroundPattern() {
+  if (groundPatternCanvas) return groundPatternCanvas;
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 256;
+  const g = c.getContext('2d');
+  // Sunlit compacted construction gravel & warm earth base
+  g.fillStyle = '#9b8266';
+  g.fillRect(0, 0, 256, 256);
+  // Subtle organic earth patches
+  let seed = 1337;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  for (let i = 0; i < 60; i++) {
+    const x = rnd() * 256, y = rnd() * 256, r = 10 + rnd() * 28;
+    g.fillStyle = rnd() > 0.5 ? 'rgba(122,95,68,0.18)' : 'rgba(182,158,128,0.16)';
+    g.beginPath(); g.ellipse(x, y, r, r * 0.6, rnd() * 3, 0, Math.PI * 2); g.fill();
+  }
+  // Fine gravel pebbles & grit
+  for (let i = 0; i < 650; i++) {
+    const x = rnd() * 256, y = rnd() * 256, s = 1 + rnd() * 2.1;
+    g.fillStyle = rnd() > 0.45 ? 'rgba(66,52,38,0.28)' : 'rgba(225,208,182,0.26)';
+    g.fillRect(x, y, s, s);
+  }
+  groundPatternCanvas = c;
+  return c;
+}
+
+function makeProjector(W, H) {
+  const isNarrow = W < 620;
+  const zoom = (isNarrow ? Math.min(W / 440, H / 520) : Math.min(W / 820, H / 560)) * 1.05;
+  const cx = W * 0.5;
+  const cy = H * (isNarrow ? 0.60 : 0.61);
+  const shakeX = state.cam.shake > 0 ? (Math.random() - 0.5) * state.cam.shake * 2.4 : 0;
+  const shakeY = state.cam.shake > 0 ? (Math.random() - 0.5) * state.cam.shake * 1.8 : 0;
+  const proj = (wx, wy, wz = 0) => {
+    const rx = wx - state.cam.wx;
+    const ry = wy - state.cam.wy;
+    return {
+      x: cx + (rx - ry) * ISO_X * zoom + shakeX,
+      y: cy + (rx + ry) * ISO_Y * zoom - wz * ISO_Z * zoom + shakeY
+    };
+  };
+  proj.zoom = zoom;
+  proj.W = W;
+  proj.H = H;
+  return proj;
+}
+
+/* ---------- 3D ISOMETRIC GEOMETRY PRIMITIVES ---------- */
+function drawPoly(ctx, pts, fill, stroke = null, lw = 1) {
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x, pts[0].y);
+  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+  ctx.closePath();
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+}
+
+// Draw a 3D rotated box centered at (cx, cy) with bottom at cz, dimensions (len along yaw, wid across, hgt up)
+function drawIsoBox(ctx, P, cx, cy, cz, len, wid, hgt, yaw, cTop, cSideA, cSideB, stroke = 'rgba(15,20,28,0.55)') {
+  const ca = Math.cos(yaw), sa = Math.sin(yaw);
+  const hl = len * 0.5, hw = wid * 0.5;
+  const local = [
+    [-hl, -hw], [ hl, -hw], [ hl,  hw], [-hl,  hw]
+  ];
+  const bot = local.map(([lx, ly]) => P(cx + lx * ca - ly * sa, cy + lx * sa + ly * ca, cz));
+  const top = local.map(([lx, ly]) => P(cx + lx * ca - ly * sa, cy + lx * sa + ly * ca, cz + hgt));
+
+  // Painter's sort the 4 vertical faces by average screen Y (draw front-most / highest Y)
+  const faces = [
+    { idx: [0, 1], color: cSideA },
+    { idx: [1, 2], color: cSideB },
+    { idx: [2, 3], color: cSideA },
+    { idx: [3, 0], color: cSideB }
+  ];
+  // Compute signed area / visibility: a face (a->b) is visible toward viewer if edge goes left-to-right in screen space (bot[b].x > bot[a].x? actually check normal facing +y screen)
+  // Simpler & exact: sort faces by avg screen y and draw the 2 front-most faces
+  faces.forEach(f => {
+    const [a, b] = f.idx;
+    f.depth = (bot[a].y + bot[b].y) * 0.5;
+  });
+  faces.sort((a, b) => a.depth - b.depth);
+  // Draw the 2 front-facing walls (indices 2 and 3)
+  for (let i = 2; i < 4; i++) {
+    const [a, b] = faces[i].idx;
+    drawPoly(ctx, [bot[a], bot[b], top[b], top[a]], faces[i].color, stroke, 0.9);
+  }
+  // Draw top face
+  drawPoly(ctx, [top[0], top[1], top[2], top[3]], cTop, stroke, 0.9);
+}
+
+// Detailed rubber tire with tread, wheel rim, and hubcap
+function drawIsoWheel(ctx, P, wx, wy, wz, radius, yaw, spinPhase, rimColor = '#eab308') {
+  const c = P(wx, wy, wz + radius);
+  const r = radius * ISO_Z * P.zoom;
+  const rx = r * 0.72;
+  const ry = r * 0.98;
+  ctx.save();
+  ctx.translate(c.x, c.y);
+  // Slight isometric tire tilt
+  const tilt = Math.sin(yaw) * 0.22;
+  ctx.rotate(tilt);
+  // Tire thickness shadow
+  ctx.fillStyle = '#11161d';
+  ctx.beginPath(); ctx.ellipse(2.5 * P.zoom, 1.5 * P.zoom, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+  // Main rubber tire
+  ctx.fillStyle = '#232933';
+  ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#0d1117'; ctx.lineWidth = Math.max(1.2, 1.6 * P.zoom); ctx.stroke();
+  // Animated rubber tread notches around perimeter
+  ctx.strokeStyle = '#374151'; ctx.lineWidth = Math.max(1.2, 2.0 * P.zoom);
+  for (let i = 0; i < 8; i++) {
+    const a = spinPhase + (i * Math.PI) / 4;
+    const x1 = Math.cos(a) * rx * 0.82, y1 = Math.sin(a) * ry * 0.82;
+    const x2 = Math.cos(a) * rx * 1.02, y2 = Math.sin(a) * ry * 1.02;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  }
+  // Yellow/Silver steel rim
+  ctx.fillStyle = rimColor;
+  ctx.beginPath(); ctx.ellipse(0, 0, rx * 0.56, ry * 0.56, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1; ctx.stroke();
+  // Dark center hubcap & lug bolts
+  ctx.fillStyle = '#1f2937';
+  ctx.beginPath(); ctx.ellipse(0, 0, rx * 0.24, ry * 0.24, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#94a3b8';
+  for (let i = 0; i < 5; i++) {
+    const a = spinPhase + (i * Math.PI * 2) / 5;
+    ctx.beginPath();
+    ctx.arc(Math.cos(a) * rx * 0.38, Math.sin(a) * ry * 0.38, Math.max(0.8, 1.2 * P.zoom), 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+/* ---------- ATMOSPHERIC SKY & CONSTRUCTION HORIZON ---------- */
+function drawAtmosphereAndGround(ctx, P, W, H) {
+  const horizonY = Math.max(74, H * 0.21);
+
+  // 1. Rich daylight sky gradient
+  const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
+  skyGrad.addColorStop(0, '#2c6cb0');
+  skyGrad.addColorStop(0.55, '#6ba6db');
+  skyGrad.addColorStop(0.88, '#c5dff2');
+  skyGrad.addColorStop(1, '#e8dcc8');
+  ctx.fillStyle = skyGrad;
+  ctx.fillRect(0, 0, W, horizonY + 4);
+
+  // Soft sunlit glow upper-left
+  const sunGlow = ctx.createRadialGradient(W * 0.16, horizonY * 0.25, 6, W * 0.16, horizonY * 0.25, W * 0.28);
+  sunGlow.addColorStop(0, 'rgba(255, 250, 220, 0.72)');
+  sunGlow.addColorStop(0.35, 'rgba(255, 240, 195, 0.22)');
+  sunGlow.addColorStop(1, 'rgba(255, 240, 195, 0)');
+  ctx.fillStyle = sunGlow;
+  ctx.fillRect(0, 0, W, horizonY);
+
+  // Drifting cumulus clouds
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+  for (const cl of state.clouds) {
+    const cx = cl.x * W, cy = cl.y * H + 14;
+    ctx.beginPath(); ctx.ellipse(cx, cy, cl.w * 0.36, 11, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(cx - cl.w * 0.22, cy + 4, cl.w * 0.23, 8.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(cx + cl.w * 0.23, cy + 5, cl.w * 0.25, 8.5, 0, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Distant mountain range silhouette (Hissar mountains / construction valley)
+  ctx.fillStyle = '#7e99b3';
+  ctx.beginPath();
+  ctx.moveTo(0, horizonY);
+  const peaks = [0, 0.12, 0.25, 0.38, 0.52, 0.67, 0.81, 0.93, 1.0];
+  const heights = [0.22, 0.45, 0.28, 0.55, 0.34, 0.48, 0.26, 0.40, 0.20];
+  for (let i = 0; i < peaks.length; i++) {
+    ctx.lineTo(peaks[i] * W, horizonY - heights[i] * horizonY * 0.45);
+  }
+  ctx.lineTo(W, horizonY);
+  ctx.closePath();
+  ctx.fill();
+
+  // Distant construction skyline: tower cranes & concrete silos
+  ctx.strokeStyle = 'rgba(72, 86, 102, 0.55)';
+  ctx.fillStyle = 'rgba(72, 86, 102, 0.42)';
+  ctx.lineWidth = 1.5;
+  const cranes = [W * 0.22, W * 0.76];
+  for (const crx of cranes) {
+    const baseY = horizonY;
+    const topY = horizonY - 38;
+    ctx.beginPath();
+    ctx.moveTo(crx, baseY); ctx.lineTo(crx, topY);
+    ctx.moveTo(crx - 16, topY + 4); ctx.lineTo(crx + 36, topY + 4);
+    ctx.moveTo(crx, topY - 6); ctx.lineTo(crx + 30, topY + 4);
+    ctx.moveTo(crx, topY - 6); ctx.lineTo(crx - 14, topY + 4);
+    ctx.stroke();
+    ctx.fillRect(crx - 18, topY + 4, 8, 5);
+  }
+  // Distant batching silos
+  ctx.fillRect(W * 0.84, horizonY - 22, 10, 22);
+  ctx.fillRect(W * 0.86, horizonY - 26, 10, 26);
+
+  // 2. Construction Ground Plane with Procedural Gravel/Soil Texture
+  const pat = ctx.createPattern(ensureGroundPattern(), 'repeat');
+  ctx.save();
+  ctx.fillStyle = pat || '#9b8266';
+  ctx.fillRect(0, horizonY, W, H - horizonY);
+  // Subtle atmospheric depth gradient near horizon
+  const gGrad = ctx.createLinearGradient(0, horizonY, 0, H);
+  gGrad.addColorStop(0, 'rgba(215, 200, 178, 0.48)');
+  gGrad.addColorStop(0.22, 'rgba(130, 104, 78, 0.08)');
+  gGrad.addColorStop(1, 'rgba(42, 32, 22, 0.22)');
+  ctx.fillStyle = gGrad;
+  ctx.fillRect(0, horizonY, W, H - horizonY);
+  ctx.restore();
+
+  // Horizon embankment line
+  ctx.strokeStyle = 'rgba(90, 76, 62, 0.5)';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(0, horizonY); ctx.lineTo(W, horizonY); ctx.stroke();
+
+  // 3. Compacted Work Pad & Access Road (in world isometric coords)
+  const padPts = [P(-10.5, -6.2), P(9.5, -6.2), P(9.5, 5.8), P(-10.5, 5.8)];
+  drawPoly(ctx, padPts, 'rgba(168, 144, 114, 0.42)', 'rgba(235, 215, 180, 0.35)', 1.5);
+
+  // Gravel access road along the south-west side (for mixer & loader)
+  const roadPts = [P(-15, 6.2), P(11, 6.2), P(11, 9.8), P(-15, 9.8)];
+  drawPoly(ctx, roadPts, 'rgba(95, 98, 104, 0.65)', 'rgba(220, 210, 190, 0.3)', 1.2);
+  // Road center dashed marking
+  ctx.save();
+  ctx.strokeStyle = 'rgba(245, 215, 110, 0.45)';
+  ctx.lineWidth = 1.6;
+  ctx.setLineDash([10, 10]);
+  const r1 = P(-14, 8.0), r2 = P(10, 8.0);
+  ctx.beginPath(); ctx.moveTo(r1.x, r1.y); ctx.lineTo(r2.x, r2.y); ctx.stroke();
+  ctx.restore();
+
+  // 4. Persistent Crawler Track Marks
+  ctx.save();
+  ctx.strokeStyle = 'rgba(58, 42, 28, 0.48)';
+  ctx.lineWidth = Math.max(2, 4.2 * P.zoom);
+  for (const t of state.tracks) {
+    const nx = -Math.sin(t.angle) * 0.78, ny = Math.cos(t.angle) * 0.78;
+    const dx = Math.cos(t.angle) * 0.24, dy = Math.sin(t.angle) * 0.24;
+    for (const s of [-1, 1]) {
+      const a = P(t.wx + nx * s - dx, t.wy + ny * s - dy);
+      const b = P(t.wx + nx * s + dx, t.wy + ny * s + dy);
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+/* ---------- SITE PROPS (CASING RACK, REBAR RACK, CABIN, BARRIERS, DUMP) ---------- */
+function drawSiteProps(ctx, P) {
+  // 1. Spoil Dump Zone (North-West)
+  const dp = P(-7.6, -2.8);
+  ctx.save();
+  ctx.fillStyle = 'rgba(82, 58, 36, 0.65)';
+  ctx.beginPath(); ctx.ellipse(dp.x, dp.y, 44 * P.zoom, 22 * P.zoom, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#6b492c';
+  ctx.beginPath();
+  ctx.moveTo(dp.x - 32 * P.zoom, dp.y + 4 * P.zoom);
+  ctx.quadraticCurveTo(dp.x, dp.y - 24 * P.zoom, dp.x + 32 * P.zoom, dp.y + 4 * P.zoom);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.75)';
+  ctx.font = `bold ${Math.max(9, 10 * P.zoom)}px sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.fillText('ОТВАЛ ГРУНТА', dp.x, dp.y + 20 * P.zoom);
+  ctx.restore();
+
+  // 2. Site Office Container (North-East)
+  drawIsoBox(ctx, P, 8.2, -5.2, 0, 3.2, 1.8, 1.85, 0, '#3b82f6', '#1d4ed8', '#2563eb');
+  // Container roof AC & window
+  drawIsoBox(ctx, P, 7.6, -5.2, 1.85, 0.7, 0.6, 0.35, 0, '#e2e8f0', '#94a3b8', '#cbd5e1');
+  const win1 = P(7.4, -4.3, 1.25), win2 = P(8.6, -4.3, 1.25), win3 = P(8.6, -4.3, 0.65), win4 = P(7.4, -4.3, 0.65);
+  drawPoly(ctx, [win1, win2, win3, win4], '#bae6fd', '#0f172a', 1);
+
+  // 3. Casing Pipe Rack (Stacked Steel Inventory Pipes on Timber Cribbing)
+  for (let i = 0; i < 4; i++) {
+    const py = -5.4 + i * 0.52;
+    const pA = P(1.8, py, 0.25), pB = P(4.4, py, 0.25);
+    ctx.strokeStyle = '#64748b'; ctx.lineWidth = Math.max(4, 8 * P.zoom); ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(pA.x, pA.y); ctx.lineTo(pB.x, pB.y); ctx.stroke();
+    // Metallic highlight stripe
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = Math.max(1.2, 2.2 * P.zoom);
+    ctx.beginPath(); ctx.moveTo(pA.x, pA.y - 2 * P.zoom); ctx.lineTo(pB.x, pB.y - 2 * P.zoom); ctx.stroke();
+    // Joint lock collar band
+    const mid = P(3.1, py, 0.25);
+    ctx.strokeStyle = '#f5b800'; ctx.lineWidth = Math.max(2, 3.2 * P.zoom);
+    ctx.beginPath(); ctx.moveTo(mid.x - 2, mid.y - 3 * P.zoom); ctx.lineTo(mid.x + 2, mid.y + 3 * P.zoom); ctx.stroke();
+  }
+
+  // 4. Rebar Cage Rack (East)
+  for (let i = 0; i < 2; i++) {
+    const rx = 7.4, ry = 1.6 + i * 1.4;
+    const a = P(rx - 1.3, ry, 0.35), b = P(rx + 1.3, ry, 0.35);
+    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = Math.max(1.2, 1.8 * P.zoom);
+    for (const off of [-6, -2, 2, 6]) {
+      ctx.beginPath(); ctx.moveTo(a.x, a.y + off * P.zoom * 0.7); ctx.lineTo(b.x, b.y + off * P.zoom * 0.7); ctx.stroke();
+    }
+    // Spiral ties
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1;
+    for (let k = 0; k <= 7; k++) {
+      const t = k / 7;
+      const mx = a.x + (b.x - a.x) * t, my = a.y + (b.y - a.y) * t;
+      ctx.beginPath(); ctx.ellipse(mx, my, 3 * P.zoom, 5.5 * P.zoom, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+  }
+
+  // 5. Safety Cones along pad corners
+  const cones = [[-9.6, 5.4], [-3.0, 5.4], [3.5, 5.4], [8.8, 5.4], [-9.6, -5.8], [5.8, -5.8]];
+  for (const [cx, cy] of cones) {
+    const b = P(cx, cy, 0), t = P(cx, cy, 0.65);
+    ctx.fillStyle = '#f97316';
+    ctx.beginPath();
+    ctx.moveTo(b.x - 4.5 * P.zoom, b.y);
+    ctx.lineTo(b.x + 4.5 * P.zoom, b.y);
+    ctx.lineTo(t.x, t.y);
+    ctx.closePath(); ctx.fill();
+    // White reflective band
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(1.5, 2.2 * P.zoom);
+    ctx.beginPath();
+    ctx.moveTo(b.x - 2.3 * P.zoom, (b.y + t.y) * 0.52);
+    ctx.lineTo(b.x + 2.3 * P.zoom, (b.y + t.y) * 0.52);
+    ctx.stroke();
+  }
+
+  // 6. Spoil Mounds (waiting for Wheel Loader!)
+  for (const m of state.mounds) {
+    const mp = P(m.wx, m.wy, 0);
+    const rx = 20 * m.size * P.zoom, ry = 10 * m.size * P.zoom, mh = 15 * m.size * P.zoom;
+    ctx.fillStyle = 'rgba(20, 14, 8, 0.35)';
+    ctx.beginPath(); ctx.ellipse(mp.x + 3, mp.y + 2, rx * 1.05, ry * 1.05, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#684528';
+    ctx.beginPath();
+    ctx.moveTo(mp.x - rx, mp.y);
+    ctx.quadraticCurveTo(mp.x, mp.y - mh, mp.x + rx, mp.y);
+    ctx.ellipse(mp.x, mp.y, rx, ry, 0, 0, Math.PI);
+    ctx.fill();
+    ctx.fillStyle = '#825836';
+    ctx.beginPath();
+    ctx.ellipse(mp.x - rx * 0.2, mp.y - mh * 0.35, rx * 0.35, ry * 0.35, -0.3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+/* ---------- PILES & SECANT WALL VISUALIZATION ---------- */
+function drawPiles(ctx, P) {
+  // Foundation axis guide line
+  if (state.piles.length >= 2) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.38)';
+    ctx.lineWidth = 1.4;
+    ctx.setLineDash([6, 6]);
+    const first = P(state.piles[0].wx, state.piles[0].wy);
+    const last = P(state.piles[state.piles.length - 1].wx, state.piles[state.piles.length - 1].wy);
+    if (!state.level.secant && state.piles.length === 6) {
+      // 2 rows in Level 2
+      const r1a = P(state.piles[0].wx, state.piles[0].wy), r1b = P(state.piles[2].wx, state.piles[2].wy);
+      const r2a = P(state.piles[3].wx, state.piles[3].wy), r2b = P(state.piles[5].wx, state.piles[5].wy);
+      ctx.beginPath(); ctx.moveTo(r1a.x, r1a.y); ctx.lineTo(r1b.x, r1b.y);
+      ctx.moveTo(r2a.x, r2a.y); ctx.lineTo(r2b.x, r2b.y); ctx.stroke();
+    } else {
+      ctx.beginPath(); ctx.moveTo(first.x, first.y); ctx.lineTo(last.x, last.y); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // Draw primary piles first, then secondary piles so secant overlap reads clearly!
+  const sortedPiles = [...state.piles].sort((a, b) => (a.role === 'secondary' ? 1 : 0) - (b.role === 'secondary' ? 1 : 0));
+
+  for (const p of sortedPiles) {
+    const sc = P(p.wx, p.wy, 0);
+    // Larger visual diameter in Level 3 so the 220mm secant interlock overlap is unmistakable!
+    const radScale = state.level.secant ? 1.18 : 0.85;
+    const rx = 28 * radScale * P.zoom;
+    const ry = 14 * radScale * P.zoom;
+    const unlocked = isPileUnlocked(p);
+
+    if (p.status === 'done') {
+      // Completed concrete pile cap
+      ctx.fillStyle = p.role === 'primary' ? '#9ca3af' : '#cbd5e1';
+      ctx.beginPath(); ctx.ellipse(sc.x, sc.y, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = p.role === 'secondary' ? '#38bdf8' : '#475569';
+      ctx.lineWidth = 2; ctx.stroke();
+
+      // Rebar starter dowels sticking up on reinforced piles
+      if (p.reinforced) {
+        ctx.strokeStyle = '#334155'; ctx.lineWidth = Math.max(1.4, 2.0 * P.zoom);
+        for (let k = 0; k < 6; k++) {
+          const a = (k / 6) * Math.PI * 2;
+          const bx = sc.x + Math.cos(a) * rx * 0.56, by = sc.y + Math.sin(a) * ry * 0.56;
+          ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx, by - 11 * P.zoom); ctx.stroke();
+        }
+        ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.ellipse(sc.x, sc.y - 6 * P.zoom, rx * 0.56, ry * 0.56, 0, 0, Math.PI * 2); ctx.stroke();
+      }
+    } else if (p.status === 'active') {
+      // Active excavated borehole
+      ctx.fillStyle = '#181411';
+      ctx.beginPath(); ctx.ellipse(sc.x, sc.y, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+      // Rising concrete inside borehole during pour
+      if (p.concreteDepth > 0.2) {
+        const frac = p.concreteDepth / state.level.targetDepth;
+        ctx.fillStyle = '#94a3b8';
+        ctx.beginPath(); ctx.ellipse(sc.x, sc.y + (1 - frac) * 4, rx * 0.85, ry * 0.85, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      // Steel casing collar + oscillator clamp when casing installed
+      if (p.casingSections > 0) {
+        ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = Math.max(3, 4.5 * P.zoom);
+        ctx.beginPath(); ctx.ellipse(sc.x, sc.y - 4 * P.zoom, rx * 1.02, ry * 1.02, 0, 0, Math.PI * 2); ctx.stroke();
+        // Casing oscillator jaws (yellow-black hydraulic clamp)
+        ctx.strokeStyle = '#f5b800'; ctx.lineWidth = Math.max(2, 3 * P.zoom);
+        ctx.beginPath(); ctx.ellipse(sc.x, sc.y - 1 * P.zoom, rx * 1.18, ry * 1.18, 0, 0.2, Math.PI - 0.2); ctx.stroke();
+      }
+    } else {
+      // Planned pile marker (stake + target ring)
+      ctx.save();
+      ctx.strokeStyle = !unlocked ? 'rgba(148,163,184,0.45)' : (p.role === 'secondary' ? '#38bdf8' : '#facc15');
+      ctx.lineWidth = 2;
+      if (state.level.secant) ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.ellipse(sc.x, sc.y, rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+      // Center wooden stake with orange surveyor ribbon
+      ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(sc.x, sc.y); ctx.lineTo(sc.x, sc.y - 11 * P.zoom); ctx.stroke();
+      ctx.fillStyle = unlocked ? '#f97316' : '#64748b';
+      ctx.fillRect(sc.x, sc.y - 11 * P.zoom, 6 * P.zoom, 3 * P.zoom);
+    }
+
+    // Crisp Pile Badge Label
+    const badgeColor = p.status === 'done' ? '#16a34a' : (!unlocked ? '#475569' : (p.role === 'secondary' ? '#0284c7' : '#d97706'));
+    ctx.save();
+    ctx.font = `bold ${Math.max(9, 10.5 * P.zoom)}px sans-serif`;
+    const txt = p.status === 'done' ? `${p.label} ✓` : (!unlocked ? `${p.label} 🔒` : p.label);
+    const tw = ctx.measureText(txt).width + 10;
+    const by = sc.y + ry + 6 * P.zoom;
+    ctx.fillStyle = 'rgba(15, 20, 28, 0.85)';
+    ctx.beginPath(); ctx.roundRect(sc.x - tw / 2, by, tw, 15 * P.zoom, 4); ctx.fill();
+    ctx.strokeStyle = badgeColor; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.fillStyle = '#f8fafc'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(txt, sc.x, by + 7.5 * P.zoom);
+    ctx.restore();
+  }
+
+  // Driving mode: Alignment Crosshair / Reticle under the rig's kelly axis!
+  if (state.rig.stage === 'drive') {
+    const kp = getKellyWorldPos();
+    const { pile, dist } = getNearestAvailablePile();
+    const aligned = pile && dist <= 1.35;
+    const sc = P(kp.wx, kp.wy, 0.04);
+    const r = 18 * P.zoom;
+    ctx.save();
+    ctx.strokeStyle = aligned ? '#22c55e' : '#facc15';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.ellipse(sc.x, sc.y, r, r * 0.5, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(sc.x - r * 1.25, sc.y); ctx.lineTo(sc.x + r * 1.25, sc.y);
+    ctx.moveTo(sc.x, sc.y - r * 0.65); ctx.lineTo(sc.x, sc.y + r * 0.65);
+    ctx.stroke();
+    if (pile && dist < 4.5) {
+      const tp = P(pile.wx, pile.wy, 0.04);
+      ctx.strokeStyle = aligned ? 'rgba(34,197,94,0.8)' : 'rgba(250,204,21,0.6)';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(sc.x, sc.y); ctx.lineTo(tp.x, tp.y); ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+
+/* ---------- HERO MACHINE #1: SANY SR 250R ROTARY DRILLING RIG ---------- */
+function drawDrillingRig(ctx, P) {
+  const rig = state.rig;
+  const cx = rig.wx, cy = rig.wy;
+  const ca = rig.angle;
+  const ua = rig.angle + rig.slew;
+
+  // Ground contact shadow
+  const sh = P(cx + 0.45, cy + 0.45, 0);
+  ctx.save();
+  ctx.fillStyle = 'rgba(12, 10, 8, 0.36)';
+  ctx.beginPath();
+  ctx.ellipse(sh.x, sh.y, 76 * P.zoom, 36 * P.zoom, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  // 1. CRAWLER UNDERCARRIAGE (Left & Right Dark Steel Track Assemblies + Rollers + Animated Pads)
+  const nx = -Math.sin(ca), ny = Math.cos(ca);
+  const fx = Math.cos(ca), fy = Math.sin(ca);
+  const trackOrder = [
+    { side: -1, y: P(cx - nx * 0.92, cy - ny * 0.92).y },
+    { side:  1, y: P(cx + nx * 0.92, cy + ny * 0.92).y }
+  ].sort((a, b) => a.y - b.y);
+
+  for (const tr of trackOrder) {
+    const tx = cx + nx * 0.92 * tr.side;
+    const ty = cy + ny * 0.92 * tr.side;
+    // Main steel crawler side beam
+    drawIsoBox(ctx, P, tx, ty, 0.14, 3.1, 0.56, 0.62, ca, '#334155', '#1e293b', '#0f172a');
+    // Animated track grouser pads along top & bottom
+    for (let i = -5; i <= 5; i++) {
+      const shift = ((i + (rig.trackPhase % 1)) * 0.27);
+      if (Math.abs(shift) > 1.48) continue;
+      const p1 = P(tx + fx * shift - nx * 0.24, ty + fy * shift - ny * 0.24, 0.77);
+      const p2 = P(tx + fx * shift + nx * 0.24, ty + fy * shift + ny * 0.24, 0.77);
+      ctx.strokeStyle = '#64748b'; ctx.lineWidth = Math.max(1.5, 2.2 * P.zoom);
+      ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+    }
+    // Front Idler & Rear Toothed Sprocket + Bottom Track Rollers
+    for (const end of [-1.32, 1.32]) {
+      const sp = P(tx + fx * end, ty + fy * end, 0.38);
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath(); ctx.arc(sp.x, sp.y, 9.5 * P.zoom, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#475569';
+      ctx.beginPath(); ctx.arc(sp.x, sp.y, 5.2 * P.zoom, 0, Math.PI * 2); ctx.fill();
+    }
+    for (let r = -0.85; r <= 0.85; r += 0.42) {
+      const rp = P(tx + fx * r, ty + fy * r, 0.22);
+      ctx.fillStyle = '#475569';
+      ctx.beginPath(); ctx.arc(rp.x, rp.y, 3.6 * P.zoom, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  // Central Carbody & Slewing Ring Gear
+  drawIsoBox(ctx, P, cx, cy, 0.36, 1.55, 1.35, 0.48, ca, '#334155', '#1e293b', '#0f172a');
+  const sr = P(cx, cy, 0.92);
+  ctx.fillStyle = '#1e293b';
+  ctx.beginPath(); ctx.ellipse(sr.x, sr.y, 24 * P.zoom, 12 * P.zoom, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.5; ctx.stroke();
+
+  // 2. ROTATING UPPER SUPERSTRUCTURE (SANY Yellow/Orange Metallic Housing + Counterweight + Cab)
+  const ufx = Math.cos(ua), ufy = Math.sin(ua);
+  const unx = -Math.sin(ua), uny = Math.cos(ua);
+
+  // Rear Rounded Counterweight with Black/Yellow Hazard Stripes
+  const cwX = cx - ufx * 1.38, cwY = cy - ufy * 1.38;
+  drawIsoBox(ctx, P, cwX, cwY, 1.0, 0.72, 1.72, 1.05, ua, '#f59e0b', '#b45309', '#78350f');
+  // Hazard stripe band on counterweight
+  drawIsoBox(ctx, P, cwX - ufx * 0.08, cwY - ufy * 0.08, 1.15, 0.62, 1.76, 0.24, ua, '#1e293b', '#111827', '#0f172a');
+
+  // Main Engine House Body (SANY Industrial Yellow)
+  drawIsoBox(ctx, P, cx - ufx * 0.25, cy - ufy * 0.25, 0.96, 2.1, 1.58, 1.15, ua, '#fbbf24', '#d97706', '#b45309');
+  // Engine Deck / Cooling Radiator Louvers on Top & Side
+  drawIsoBox(ctx, P, cx - ufx * 0.45, cy - ufy * 0.45, 2.11, 1.2, 1.12, 0.16, ua, '#334155', '#1e293b', '#0f172a');
+  // Vertical Exhaust Stack
+  const exBot = P(cx - ufx * 1.05 - unx * 0.45, cy - ufy * 1.05 - uny * 0.45, 2.1);
+  const exTop = P(cx - ufx * 1.05 - unx * 0.45, cy - ufy * 1.05 - uny * 0.45, 3.05);
+  ctx.strokeStyle = '#1f2937'; ctx.lineWidth = Math.max(3, 5 * P.zoom); ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(exBot.x, exBot.y); ctx.lineTo(exTop.x, exTop.y); ctx.stroke();
+
+  // SANY SR 250R Crisp Side Emblem
+  const badgePos = P(cx - ufx * 0.72 + unx * 0.84, cy - ufy * 0.72 + uny * 0.84, 1.55);
+  ctx.save();
+  ctx.fillStyle = '#0f172a';
+  ctx.font = `900 ${Math.max(8, 9.5 * P.zoom)}px sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.fillText('SR 250R', badgePos.x, badgePos.y);
+  ctx.restore();
+
+  // Glazed Operator Cab (Front-Right of Upper House)
+  const cabX = cx + ufx * 0.62 + unx * 0.56;
+  const cabY = cy + ufy * 0.62 + uny * 0.56;
+  drawIsoBox(ctx, P, cabX, cabY, 0.96, 1.18, 0.88, 1.52, ua, '#f5b800', '#1e293b', '#0f172a');
+  // Tinted Glass Windows with Diagonal Sky Reflection
+  const g1 = P(cabX + ufx * 0.60 - unx * 0.36, cabY + ufy * 0.60 - uny * 0.36, 2.32);
+  const g2 = P(cabX + ufx * 0.60 + unx * 0.36, cabY + ufy * 0.60 + uny * 0.36, 2.32);
+  const g3 = P(cabX + ufx * 0.60 + unx * 0.36, cabY + ufy * 0.60 + uny * 0.36, 1.38);
+  const g4 = P(cabX + ufx * 0.60 - unx * 0.36, cabY + ufy * 0.60 - uny * 0.36, 1.38);
+  drawPoly(ctx, [g1, g2, g3, g4], '#60a5fa', '#0f172a', 1);
+  // Glass reflection streak
+  ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo((g1.x + g2.x) * 0.5, g1.y + 3); ctx.lineTo(g4.x + 4, g4.y - 3); ctx.stroke();
+  // Roof Amber Strobe Beacon
+  const strobe = P(cabX, cabY, 2.62);
+  const pulse = 0.65 + 0.35 * Math.sin(state.time * 8);
+  ctx.fillStyle = `rgba(251, 191, 36, ${pulse})`;
+  ctx.beginPath(); ctx.arc(strobe.x, strobe.y, 4.2 * P.zoom, 0, Math.PI * 2); ctx.fill();
+
+  // 3. PARALLELOGRAM BOOM & TWIN CHROME HYDRAULIC LUFFING CYLINDERS + HOSES
+  const kp = getKellyWorldPos();
+  const boomBase = P(cx + ufx * 0.45, cy + ufy * 0.45, 1.85);
+  const mastMid = P(kp.wx, kp.wy, 3.6);
+  const mastLow = P(kp.wx, kp.wy, 1.65);
+
+  // Main Parallelogram Arm
+  ctx.strokeStyle = '#d97706'; ctx.lineWidth = Math.max(4, 7 * P.zoom); ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(boomBase.x, boomBase.y); ctx.lineTo(mastMid.x, mastMid.y); ctx.stroke();
+  ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = Math.max(2, 3 * P.zoom);
+  ctx.beginPath(); ctx.moveTo(boomBase.x, boomBase.y - 2); ctx.lineTo(mastMid.x, mastMid.y - 2); ctx.stroke();
+
+  // Lower Stabilizer Link
+  const lowBase = P(cx + ufx * 0.65, cy + ufy * 0.65, 1.25);
+  ctx.strokeStyle = '#92400e'; ctx.lineWidth = Math.max(3, 5 * P.zoom);
+  ctx.beginPath(); ctx.moveTo(lowBase.x, lowBase.y); ctx.lineTo(mastLow.x, mastLow.y); ctx.stroke();
+
+  // Twin Chrome Hydraulic Luffing Cylinders
+  for (const s of [-0.28, 0.28]) {
+    const cBase = P(cx + ufx * 0.3 + unx * s, cy + ufy * 0.3 + uny * s, 1.35);
+    const cMid  = P(cx + ufx * 0.95 + unx * s * 0.7, cy + ufy * 0.95 + uny * s * 0.7, 2.85);
+    const cTop  = P(kp.wx + unx * s * 0.4, kp.wy + uny * s * 0.4, 4.35);
+    // Dark cylinder barrel
+    ctx.strokeStyle = '#1e293b'; ctx.lineWidth = Math.max(3, 5.2 * P.zoom);
+    ctx.beginPath(); ctx.moveTo(cBase.x, cBase.y); ctx.lineTo(cMid.x, cMid.y); ctx.stroke();
+    // Shiny chrome piston rod
+    ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = Math.max(1.8, 2.8 * P.zoom);
+    ctx.beginPath(); ctx.moveTo(cMid.x, cMid.y); ctx.lineTo(cTop.x, cTop.y); ctx.stroke();
+  }
+  // Curved black hydraulic hoses draping from upper house to rotary drive
+  const hoseStart = P(cx + ufx * 0.3, cy + ufy * 0.3, 2.1);
+  const hoseEnd = P(kp.wx, kp.wy, 2.8);
+  ctx.strokeStyle = '#111827'; ctx.lineWidth = Math.max(1.4, 2.1 * P.zoom);
+  ctx.beginPath();
+  ctx.moveTo(hoseStart.x, hoseStart.y);
+  ctx.quadraticCurveTo((hoseStart.x + hoseEnd.x) * 0.5, Math.max(hoseStart.y, hoseEnd.y) + 18 * P.zoom, hoseEnd.x, hoseEnd.y);
+  ctx.stroke();
+
+  // 4. TALL STEEL LATTICE MAST + CROWN SHEAVE BLOCK + TAUT WINCH CABLES
+  const mastH = 8.9;
+  const mBotL = P(kp.wx - unx * 0.28, kp.wy - uny * 0.28, 0.35);
+  const mBotR = P(kp.wx + unx * 0.28, kp.wy + uny * 0.28, 0.35);
+  const mTopL = P(kp.wx - unx * 0.28, kp.wy - uny * 0.28, mastH);
+  const mTopR = P(kp.wx + unx * 0.28, kp.wy + uny * 0.28, mastH);
+
+  // Dark inner mast backing
+  drawPoly(ctx, [mBotL, mBotR, mTopR, mTopL], 'rgba(20, 28, 38, 0.28)');
+  // Diagonal X-bracing lattice
+  ctx.strokeStyle = '#ca8a04'; ctx.lineWidth = Math.max(1.2, 1.8 * P.zoom);
+  const segs = 11;
+  for (let i = 0; i < segs; i++) {
+    const t0 = i / segs, t1 = (i + 1) / segs;
+    const lx0 = mBotL.x + (mTopL.x - mBotL.x) * t0, ly0 = mBotL.y + (mTopL.y - mBotL.y) * t0;
+    const rx0 = mBotR.x + (mTopR.x - mBotR.x) * t0, ry0 = mBotR.y + (mTopR.y - mBotR.y) * t0;
+    const lx1 = mBotL.x + (mTopL.x - mBotL.x) * t1, ly1 = mBotL.y + (mTopL.y - mBotL.y) * t1;
+    const rx1 = mBotR.x + (mTopR.x - mBotR.x) * t1, ry1 = mBotR.y + (mTopR.y - mBotR.y) * t1;
+    ctx.beginPath();
+    ctx.moveTo(lx0, ly0); ctx.lineTo(rx1, ry1);
+    ctx.moveTo(rx0, ry0); ctx.lineTo(lx1, ly1);
+    ctx.moveTo(lx1, ly1); ctx.lineTo(rx1, ry1);
+    ctx.stroke();
+  }
+  // Main vertical steel chords
+  ctx.strokeStyle = '#f5b800'; ctx.lineWidth = Math.max(2.6, 3.8 * P.zoom);
+  ctx.beginPath();
+  ctx.moveTo(mBotL.x, mBotL.y); ctx.lineTo(mTopL.x, mTopL.y);
+  ctx.moveTo(mBotR.x, mBotR.y); ctx.lineTo(mTopR.x, mTopR.y);
+  ctx.stroke();
+
+  // Yellow Crown Sheave Head at Mast Top
+  drawIsoBox(ctx, P, kp.wx, kp.wy, mastH, 0.72, 0.72, 0.65, ua, '#fbbf24', '#d97706', '#92400e');
+  const sheaveP = P(kp.wx, kp.wy, mastH + 0.42);
+  ctx.fillStyle = '#1e293b';
+  ctx.beginPath(); ctx.arc(sheaveP.x, sheaveP.y, 7 * P.zoom, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5; ctx.stroke();
+
+  // Taut Steel Winch Cables (from rear winch deck over crown sheaves)
+  const winchDeck = P(cx - ufx * 0.75, cy - ufy * 0.75, 2.2);
+  ctx.strokeStyle = '#111827'; ctx.lineWidth = Math.max(1.2, 1.6 * P.zoom);
+  ctx.beginPath();
+  ctx.moveTo(winchDeck.x, winchDeck.y); ctx.lineTo(sheaveP.x - 2, sheaveP.y);
+  ctx.moveTo(winchDeck.x + 5, winchDeck.y); ctx.lineTo(sheaveP.x + 3, sheaveP.y);
+  ctx.stroke();
+
+  // 5. TELESCOPIC KELLY BAR, ROTARY DRIVE HEAD & ACTIVE TOOL / CAGE / TREMIE
+  const kellyTopZ = Math.max(3.4, mastH - Math.min(rig.kellyY, 6.0) * 0.9);
+  const kellyBotZ = Math.max(0.05, 1.65 - rig.kellyY * 1.4);
+
+  if (rig.stage === 'cage') {
+    // Rebar Cage hoisting & lowering with centering spacers!
+    const cageTopZ = 6.2 - rig.cageLowering * 5.6;
+    const cageBotZ = Math.max(0.02, cageTopZ - 4.2);
+    const cTop = P(kp.wx, kp.wy, cageTopZ), cBot = P(kp.wx, kp.wy, cageBotZ);
+    // Hoist cable
+    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(sheaveP.x, sheaveP.y); ctx.lineTo(cTop.x, cTop.y); ctx.stroke();
+    // Longitudinal steel bars
+    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = Math.max(1.5, 2.1 * P.zoom);
+    for (const dx of [-8, -3, 3, 8]) {
+      ctx.beginPath(); ctx.moveTo(cTop.x + dx * P.zoom, cTop.y); ctx.lineTo(cBot.x + dx * P.zoom, cBot.y); ctx.stroke();
+    }
+    // Spiral rings & yellow centering spacers (центраторы)
+    for (let k = 0; k <= 6; k++) {
+      const y = cTop.y + (cBot.y - cTop.y) * (k / 6);
+      ctx.strokeStyle = (k === 1 || k === 4) ? '#facc15' : '#cbd5e1';
+      ctx.lineWidth = (k === 1 || k === 4) ? 2.4 : 1.2;
+      ctx.beginPath(); ctx.ellipse(cTop.x, y, 9.5 * P.zoom, 4 * P.zoom, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+  } else if (rig.stage === 'pour') {
+    // Tremie Pipe (ВПТ) + Top Concrete Funnel!
+    const funnelZ = rig.tremieDepth > 0.5 ? 1.55 : 4.2;
+    const fPos = P(kp.wx, kp.wy, funnelZ);
+    const holeP = P(kp.wx, kp.wy, 0.05);
+    // Steel tremie pipe going down into borehole
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = Math.max(3.5, 5 * P.zoom);
+    ctx.beginPath(); ctx.moveTo(fPos.x, fPos.y); ctx.lineTo(holeP.x, holeP.y); ctx.stroke();
+    // Orange/steel conical pouring hopper (воронка ВПТ)
+    ctx.fillStyle = '#f97316';
+    ctx.beginPath();
+    ctx.moveTo(fPos.x - 13 * P.zoom, fPos.y - 12 * P.zoom);
+    ctx.lineTo(fPos.x + 13 * P.zoom, fPos.y - 12 * P.zoom);
+    ctx.lineTo(fPos.x + 4 * P.zoom, fPos.y + 2);
+    ctx.lineTo(fPos.x - 4 * P.zoom, fPos.y + 2);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.2; ctx.stroke();
+  } else {
+    // Kelly Bar with Locking Ribs
+    const kTop = P(kp.wx, kp.wy, kellyTopZ);
+    const kBot = P(kp.wx, kp.wy, kellyBotZ);
+    ctx.strokeStyle = '#1e293b'; ctx.lineWidth = Math.max(4.5, 7.2 * P.zoom);
+    ctx.beginPath(); ctx.moveTo(kTop.x, kTop.y); ctx.lineTo(kBot.x, kBot.y); ctx.stroke();
+    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = Math.max(1.5, 2.2 * P.zoom);
+    ctx.beginPath(); ctx.moveTo(kTop.x - 1.5, kTop.y); ctx.lineTo(kBot.x - 1.5, kBot.y); ctx.stroke();
+
+    // Detailed Rotary Drive Head (Вращатель) with Twin Hydraulic Motors!
+    const rotZ = Math.max(1.8, Math.min(3.5, 3.1 - Math.min(rig.kellyY, 1.3)));
+    drawIsoBox(ctx, P, kp.wx, kp.wy, rotZ, 0.92, 0.95, 0.85, ua, '#fbbf24', '#334155', '#1e293b');
+    // Twin vertical hydraulic drive motors flanking the rotary gearbox
+    drawIsoBox(ctx, P, kp.wx - unx * 0.42, kp.wy - uny * 0.42, rotZ + 0.45, 0.34, 0.34, 0.65, ua, '#475569', '#1e293b', '#0f172a');
+    drawIsoBox(ctx, P, kp.wx + unx * 0.42, kp.wy + uny * 0.42, rotZ + 0.45, 0.34, 0.34, 0.65, ua, '#475569', '#1e293b', '#0f172a');
+
+    // Casing section visibly coupled during coupling/pressing animation
+    if (rig.casingSectionAnim > 0.05) {
+      const cTop = P(kp.wx, kp.wy, 0.2 + rig.casingSectionAnim * 2.2);
+      const cBot = P(kp.wx, kp.wy, 0.05);
+      ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = Math.max(9, 14 * P.zoom);
+      ctx.beginPath(); ctx.moveTo(cTop.x, cTop.y); ctx.lineTo(cBot.x, cBot.y); ctx.stroke();
+    }
+
+    // Active Drilling Tool at bottom of Kelly Bar (when above ground)
+    if (rig.kellyY < 1.35) {
+      const tb = P(kp.wx, kp.wy, Math.max(0.05, kellyBotZ - 0.85));
+      const tt = P(kp.wx, kp.wy, Math.max(0.55, kellyBotZ));
+      const spin = rig.rotaryAngle;
+      if (rig.tool === 'auger') {
+        // Helical Steel Auger (Шнек)
+        ctx.strokeStyle = '#475569'; ctx.lineWidth = Math.max(3, 4.5 * P.zoom);
+        ctx.beginPath(); ctx.moveTo(tt.x, tt.y); ctx.lineTo(tb.x, tb.y); ctx.stroke();
+        ctx.strokeStyle = rig.spoilFill > 35 ? '#7c5333' : '#94a3b8';
+        ctx.lineWidth = Math.max(2.5, 3.8 * P.zoom);
+        for (let i = 0; i < 4; i++) {
+          const y = tt.y + (tb.y - tt.y) * ((i + ((spin * 0.3) % 1)) / 4);
+          ctx.beginPath();
+          ctx.moveTo(tt.x - 10 * P.zoom, y - 3 * P.zoom);
+          ctx.lineTo(tt.x + 10 * P.zoom, y + 3 * P.zoom);
+          ctx.stroke();
+        }
+      } else if (rig.tool === 'bucket') {
+        // Cylindrical Drilling Bucket (Ковшовый бур) with Carbide Teeth
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(tt.x - 9 * P.zoom, tt.y, 18 * P.zoom, Math.max(10, tb.y - tt.y));
+        ctx.strokeStyle = '#f5b800'; ctx.lineWidth = 1.4;
+        ctx.strokeRect(tt.x - 9 * P.zoom, tt.y, 18 * P.zoom, Math.max(10, tb.y - tt.y));
+        // Bottom cutting teeth
+        ctx.fillStyle = '#facc15';
+        for (let i = -2; i <= 2; i++) {
+          ctx.fillRect(tt.x + (i * 3.5 + Math.sin(spin + i) * 1.5) * P.zoom, tb.y - 2, 2.5 * P.zoom, 4 * P.zoom);
+        }
+      } else {
+        // Rock Core Barrel / Roller Bit (Скальный бур)
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(tt.x - 10 * P.zoom, tt.y, 20 * P.zoom, Math.max(11, tb.y - tt.y));
+        ctx.strokeStyle = '#f97316'; ctx.lineWidth = 1.6;
+        ctx.strokeRect(tt.x - 10 * P.zoom, tt.y, 20 * P.zoom, Math.max(11, tb.y - tt.y));
+        ctx.fillStyle = '#fde047';
+        for (let i = -2; i <= 2; i++) {
+          ctx.beginPath();
+          ctx.arc(tt.x + i * 4 * P.zoom, tb.y, 2.2 * P.zoom, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+  }
+}
+
+/* ---------- HERO MACHINE #2: ФРОНТАЛЬНЫЙ ПОГРУЗЧИК (WHEEL LOADER) ---------- */
+function drawWheelLoader(ctx, P) {
+  const L = state.loader;
+  const cx = L.wx, cy = L.wy, a = L.angle;
+  const fx = Math.cos(a), fy = Math.sin(a);
+  const nx = -Math.sin(a), ny = Math.cos(a);
+
+  // Soft Ground Shadow
+  const sh = P(cx + 0.3, cy + 0.3, 0);
+  ctx.fillStyle = 'rgba(12, 10, 8, 0.32)';
+  ctx.beginPath(); ctx.ellipse(sh.x, sh.y, 52 * P.zoom, 24 * P.zoom, 0, 0, Math.PI * 2); ctx.fill();
+
+  // Compute 4 wheel world positions (front & rear axles)
+  const wheels = [
+    { wx: cx - fx * 0.92 - nx * 0.72, wy: cy - fy * 0.92 - ny * 0.72 },
+    { wx: cx + fx * 0.78 - nx * 0.72, wy: cy + fy * 0.78 - ny * 0.72 },
+    { wx: cx - fx * 0.92 + nx * 0.72, wy: cy - fy * 0.92 + ny * 0.72 },
+    { wx: cx + fx * 0.78 + nx * 0.72, wy: cy + fy * 0.78 + ny * 0.72 }
+  ].map(w => ({ ...w, sy: P(w.wx, w.wy, 0).y })).sort((p1, p2) => p1.sy - p2.sy);
+
+  // Draw far-side 2 wheels first
+  drawIsoWheel(ctx, P, wheels[0].wx, wheels[0].wy, 0, 0.56, a, L.wheelPhase, '#eab308');
+  drawIsoWheel(ctx, P, wheels[1].wx, wheels[1].wy, 0, 0.56, a, L.wheelPhase, '#eab308');
+
+  // Articulated Rear Engine Body (Industrial Yellow with Rear Radiator Grille & Counterweight)
+  drawIsoBox(ctx, P, cx - fx * 0.85, cy - fy * 0.85, 0.55, 1.45, 1.18, 0.95, a, '#fbbf24', '#d97706', '#b45309');
+  // Dark Rear Counterweight Bumper
+  drawIsoBox(ctx, P, cx - fx * 1.52, cy - fy * 1.52, 0.52, 0.28, 1.24, 0.62, a, '#334155', '#1e293b', '#0f172a');
+  // Vertical Exhaust Stack with Heat Shield
+  const exB = P(cx - fx * 1.15 - nx * 0.32, cy - fy * 1.15 - ny * 0.32, 1.5);
+  const exT = P(cx - fx * 1.15 - nx * 0.32, cy - fy * 1.15 - ny * 0.32, 2.35);
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = Math.max(2.6, 4.0 * P.zoom);
+  ctx.beginPath(); ctx.moveTo(exB.x, exB.y); ctx.lineTo(exT.x, exT.y); ctx.stroke();
+
+  // Center Articulation Joint & Front Axle Chassis
+  drawIsoBox(ctx, P, cx + fx * 0.45, cy + fy * 0.45, 0.52, 1.15, 1.05, 0.68, a, '#d97706', '#92400e', '#78350f');
+
+  // Tall Glazed ROPS Operator Cab with Tinted Glass, Roof Strobe & Mirrors
+  drawIsoBox(ctx, P, cx - fx * 0.12, cy - fy * 0.12, 1.28, 1.05, 1.02, 1.08, a, '#fbbf24', '#1e293b', '#0f172a');
+  // Front & side tinted cab glass
+  const cg1 = P(cx + fx * 0.42 - nx * 0.42, cy + fy * 0.42 - ny * 0.42, 2.24);
+  const cg2 = P(cx + fx * 0.42 + nx * 0.42, cy + fy * 0.42 + ny * 0.42, 2.24);
+  const cg3 = P(cx + fx * 0.42 + nx * 0.42, cy + fy * 0.42 + ny * 0.42, 1.52);
+  const cg4 = P(cx + fx * 0.42 - nx * 0.42, cy + fy * 0.42 - ny * 0.42, 1.52);
+  drawPoly(ctx, [cg1, cg2, cg3, cg4], '#7dd3fc', '#0f172a', 1);
+  // Roof amber strobe beacon
+  const lStrobe = P(cx - fx * 0.15, cy - fy * 0.15, 2.48);
+  ctx.fillStyle = '#f59e0b';
+  ctx.beginPath(); ctx.arc(lStrobe.x, lStrobe.y, 3.8 * P.zoom, 0, Math.PI * 2); ctx.fill();
+
+  // Draw near-side 2 big treaded wheels with arched dark fenders!
+  // Arched dark-steel mudguards/fenders above near-side loader tires
+  for (const wi of [2, 3]) {
+    const wp = P(wheels[wi].wx, wheels[wi].wy, 0.56);
+    const fr = 0.66 * ISO_Z * P.zoom;
+    ctx.strokeStyle = '#1e293b'; ctx.lineWidth = Math.max(2.5, 4.0 * P.zoom);
+    ctx.beginPath(); ctx.arc(wp.x, wp.y, fr, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+  }
+  drawIsoWheel(ctx, P, wheels[2].wx, wheels[2].wy, 0, 0.56, a, L.wheelPhase, '#eab308');
+  drawIsoWheel(ctx, P, wheels[3].wx, wheels[3].wy, 0, 0.56, a, L.wheelPhase, '#eab308');
+
+  // Twin Articulated Z-Bar Lift Booms + Chrome Hydraulic Lift/Tilt Cylinders
+  const boomZ = 0.25 + L.boom * 1.85;
+  const bucketDist = 1.88 + Math.cos(L.boom * 0.9) * 0.25;
+  for (const s of [-0.46, 0.46]) {
+    const pBase = P(cx + fx * 0.52 + nx * s, cy + fy * 0.52 + ny * s, 1.15);
+    const pTip  = P(cx + fx * bucketDist + nx * s, cy + fy * bucketDist + ny * s, boomZ + 0.35);
+    // Yellow steel lift arm
+    ctx.strokeStyle = '#ca8a04'; ctx.lineWidth = Math.max(3.5, 5.5 * P.zoom); ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(pBase.x, pBase.y); ctx.lineTo(pTip.x, pTip.y); ctx.stroke();
+    // Chrome hydraulic cylinder beneath boom
+    const hBase = P(cx + fx * 0.65 + nx * s, cy + fy * 0.65 + ny * s, 0.72);
+    const hMid  = P(cx + fx * (bucketDist * 0.62) + nx * s, cy + fy * (bucketDist * 0.62) + ny * s, (0.72 + boomZ) * 0.55);
+    ctx.strokeStyle = '#1e293b'; ctx.lineWidth = Math.max(2.2, 3.6 * P.zoom);
+    ctx.beginPath(); ctx.moveTo(hBase.x, hBase.y); ctx.lineTo(hMid.x, hMid.y); ctx.stroke();
+    ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = Math.max(1.5, 2.2 * P.zoom);
+    ctx.beginPath(); ctx.moveTo(hMid.x, hMid.y); ctx.lineTo(pTip.x, pTip.y + 3); ctx.stroke();
+  }
+
+  // Heavy Dark-Steel Loader Bucket with Cutting Teeth (+ Visible Soil Load!)
+  const bkX = cx + fx * (bucketDist + 0.22), bkY = cy + fy * (bucketDist + 0.22);
+  const tilt = L.bucketTilt;
+  const bkBackL = P(bkX - nx * 0.78, bkY - ny * 0.78, boomZ + 0.65);
+  const bkBackR = P(bkX + nx * 0.78, bkY + ny * 0.78, boomZ + 0.65);
+  const bkBotL  = P(bkX - nx * 0.78 + fx * 0.15, bkY - ny * 0.78 + fy * 0.15, boomZ + 0.05);
+  const bkBotR  = P(bkX + nx * 0.78 + fx * 0.15, bkY + ny * 0.78 + fy * 0.15, boomZ + 0.05);
+  const lipZ = boomZ + 0.08 - tilt * 0.55;
+  const bkLipL  = P(bkX - nx * 0.78 + fx * 0.75, bkY - ny * 0.78 + fy * 0.75, lipZ);
+  const bkLipR  = P(bkX + nx * 0.78 + fx * 0.75, bkY + ny * 0.78 + fy * 0.75, lipZ);
+
+  drawPoly(ctx, [bkBackL, bkBackR, bkBotR, bkBotL], '#334155', '#0f172a', 1.2);
+  drawPoly(ctx, [bkBotL, bkBotR, bkLipR, bkLipL], '#1e293b', '#0f172a', 1.2);
+  drawPoly(ctx, [bkBackL, bkBotL, bkLipL], '#475569', '#0f172a', 1);
+  drawPoly(ctx, [bkBackR, bkBotR, bkLipR], '#475569', '#0f172a', 1);
+
+  // Soil heap inside bucket when carrying spoil!
+  if (L.hasLoad) {
+    const moundC = P(bkX + fx * 0.35, bkY + fy * 0.35, boomZ + 0.52);
+    ctx.fillStyle = '#6b472b';
+    ctx.beginPath(); ctx.ellipse(moundC.x, moundC.y, 14 * P.zoom, 8 * P.zoom, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  // 5 Sharp Bucket Cutting Teeth along front lip
+  ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = Math.max(1.8, 2.4 * P.zoom);
+  for (let i = 0; i <= 4; i++) {
+    const t = i / 4;
+    const lx = bkLipL.x + (bkLipR.x - bkLipL.x) * t;
+    const ly = bkLipL.y + (bkLipR.y - bkLipL.y) * t;
+    ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx + fx * 5 * P.zoom, ly + fy * 3 * P.zoom + 2); ctx.stroke();
+  }
+}
+
+/* ---------- HERO MACHINE #3: АВТОБЕТОНОСМЕСИТЕЛЬ / МИКСЕР ---------- */
+function drawConcreteMixer(ctx, P) {
+  const M = state.mixer;
+  const cx = M.wx, cy = M.wy, a = M.angle;
+  const fx = Math.cos(a), fy = Math.sin(a);
+  const nx = -Math.sin(a), ny = Math.cos(a);
+
+  // Ground Shadow
+  const sh = P(cx + 0.35, cy + 0.35, 0);
+  ctx.fillStyle = 'rgba(12, 10, 8, 0.34)';
+  ctx.beginPath(); ctx.ellipse(sh.x, sh.y, 70 * P.zoom, 30 * P.zoom, 0, 0, Math.PI * 2); ctx.fill();
+
+  // Multi-axle wheels: Front Steer Axle + Twin Rear Tandem Axles (6 wheels)
+  const axleOffsets = [-1.45, -0.58, 1.38];
+  const wheels = [];
+  for (const ax of axleOffsets) {
+    wheels.push({ wx: cx + fx * ax - nx * 0.72, wy: cy + fy * ax - ny * 0.72 });
+    wheels.push({ wx: cx + fx * ax + nx * 0.72, wy: cy + fy * ax + ny * 0.72 });
+  }
+  wheels.forEach(w => { w.sy = P(w.wx, w.wy, 0).y; });
+  wheels.sort((p1, p2) => p1.sy - p2.sy);
+
+  // Draw 3 far-side wheels
+  for (let i = 0; i < 3; i++) {
+    drawIsoWheel(ctx, P, wheels[i].wx, wheels[i].wy, 0, 0.44, a, M.wheelPhase, '#cbd5e1');
+  }
+
+  // Heavy Steel Truck Chassis Frame
+  drawIsoBox(ctx, P, cx - fx * 0.1, cy - fy * 0.1, 0.46, 4.1, 1.25, 0.32, a, '#334155', '#1e293b', '#0f172a');
+
+  // Modern Forward-Control Truck Cab (White + Safety Orange Stripe)
+  const cabX = cx + fx * 1.48, cabY = cy + fy * 1.48;
+  drawIsoBox(ctx, P, cabX, cabY, 0.76, 1.28, 1.32, 1.42, a, '#f8fafc', '#e2e8f0', '#cbd5e1');
+  // Orange cab trim band
+  drawIsoBox(ctx, P, cabX, cabY, 1.05, 1.30, 1.34, 0.28, a, '#f97316', '#ea580c', '#c2410c');
+  // Windshield with sky reflection
+  const w1 = P(cabX + fx * 0.65 - nx * 0.52, cabY + fy * 0.65 - ny * 0.52, 2.02);
+  const w2 = P(cabX + fx * 0.65 + nx * 0.52, cabY + fy * 0.65 + ny * 0.52, 2.02);
+  const w3 = P(cabX + fx * 0.65 + nx * 0.52, cabY + fy * 0.65 + ny * 0.52, 1.42);
+  const w4 = P(cabX + fx * 0.65 - nx * 0.52, cabY + fy * 0.65 - ny * 0.52, 1.42);
+  drawPoly(ctx, [w1, w2, w3, w4], '#38bdf8', '#0f172a', 1);
+  // Headlights & Heavy Bumper
+  drawIsoBox(ctx, P, cabX + fx * 0.68, cabY + fy * 0.68, 0.58, 0.22, 1.38, 0.28, a, '#475569', '#1e293b', '#0f172a');
+  const hl1 = P(cabX + fx * 0.78 - nx * 0.45, cabY + fy * 0.78 - ny * 0.45, 0.85);
+  const hl2 = P(cabX + fx * 0.78 + nx * 0.45, cabY + fy * 0.78 + ny * 0.45, 0.85);
+  // Radiator grille slats
+  for (let g = 0; g < 3; g++) {
+    const gr1 = P(cabX + fx * 0.66 - nx * 0.38, cabY + fy * 0.66 - ny * 0.38, 0.92 + g * 0.14);
+    const gr2 = P(cabX + fx * 0.66 + nx * 0.38, cabY + fy * 0.66 + ny * 0.38, 0.92 + g * 0.14);
+    ctx.strokeStyle = '#1e293b'; ctx.lineWidth = Math.max(1.2, 1.8 * P.zoom);
+    ctx.beginPath(); ctx.moveTo(gr1.x, gr1.y); ctx.lineTo(gr2.x, gr2.y); ctx.stroke();
+  }
+  ctx.fillStyle = '#fef08a';
+  ctx.beginPath(); ctx.arc(hl1.x, hl1.y, 2.8 * P.zoom, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(hl2.x, hl2.y, 2.8 * P.zoom, 0, Math.PI * 2); ctx.fill();
+
+  // Side Cylindrical Water Tank & Rear A-Frame Drum Support
+  drawIsoBox(ctx, P, cx + fx * 0.55, cy + fy * 0.55, 0.95, 0.42, 1.05, 0.95, a, '#e2e8f0', '#94a3b8', '#64748b');
+  drawIsoBox(ctx, P, cx - fx * 1.92, cy - fy * 1.92, 0.78, 0.45, 1.15, 1.48, a, '#475569', '#334155', '#1e293b');
+
+  // TILTED PEAR-SHAPED ROTATING MIXING DRUM WITH UNMISTAKABLE SPIRAL STRIPES!
+  const dFront = P(cx + fx * 0.35, cy + fy * 0.35, 1.38);
+  const dRear  = P(cx - fx * 1.88, cy - fy * 1.88, 2.18);
+  const dAng = Math.atan2(dRear.y - dFront.y, dRear.x - dFront.x);
+  const dLen = Math.hypot(dRear.x - dFront.x, dRear.y - dFront.y);
+  const dRad = 22 * P.zoom;
+
+  ctx.save();
+  ctx.translate(dFront.x, dFront.y);
+  ctx.rotate(dAng);
+  // Clip to pear-shaped drum silhouette
+  ctx.beginPath();
+  ctx.moveTo(0, -dRad * 0.55);
+  ctx.quadraticCurveTo(dLen * 0.42, -dRad * 1.18, dLen, -dRad * 0.62);
+  ctx.lineTo(dLen, dRad * 0.62);
+  ctx.quadraticCurveTo(dLen * 0.42, dRad * 1.18, 0, dRad * 0.55);
+  ctx.closePath();
+
+  // 3D cylindrical base shading (white/light-grey metallic drum)
+  const drumGrad = ctx.createLinearGradient(0, -dRad, 0, dRad);
+  drumGrad.addColorStop(0, '#ffffff');
+  drumGrad.addColorStop(0.35, '#f1f5f9');
+  drumGrad.addColorStop(0.75, '#94a3b8');
+  drumGrad.addColorStop(1, '#475569');
+  ctx.fillStyle = drumGrad;
+  ctx.fill();
+
+  ctx.save();
+  ctx.clip();
+  // Animated diagonal spiral orange stripes scrolling smoothly with M.drumPhase!
+  const stripeSpacing = 22 * P.zoom;
+  const phasePx = ((M.drumPhase * 16) % stripeSpacing);
+  ctx.strokeStyle = '#f97316';
+  ctx.lineWidth = 9 * P.zoom;
+  for (let sx = -dLen; sx < dLen * 2; sx += stripeSpacing) {
+    ctx.beginPath();
+    ctx.moveTo(sx + phasePx, -dRad * 1.4);
+    ctx.lineTo(sx + phasePx + dRad * 1.1, dRad * 1.4);
+    ctx.stroke();
+  }
+  // Subtle specular highlight along top ridge of drum
+  ctx.fillStyle = 'rgba(255,255,255,0.28)';
+  ctx.fillRect(0, -dRad * 0.85, dLen, dRad * 0.35);
+  ctx.restore();
+
+  ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.6; ctx.stroke();
+  ctx.restore();
+
+  // Upper Rear Loading Hopper
+  const hop = P(cx - fx * 2.02, cy - fy * 2.02, 2.55);
+  ctx.fillStyle = '#334155';
+  ctx.beginPath();
+  ctx.moveTo(hop.x - 9 * P.zoom, hop.y - 7 * P.zoom);
+  ctx.lineTo(hop.x + 9 * P.zoom, hop.y - 7 * P.zoom);
+  ctx.lineTo(hop.x + 5 * P.zoom, hop.y + 4 * P.zoom);
+  ctx.lineTo(hop.x - 5 * P.zoom, hop.y + 4 * P.zoom);
+  ctx.closePath(); ctx.fill();
+
+  // Articulated Folding Concrete Chute (extends toward borehole tremie funnel!)
+  const chuteBase = P(cx - fx * 2.08, cy - fy * 2.08, 1.72);
+  let chuteTip;
+  if (M.chuteOut > 0.1 && state.activePile) {
+    const kp = getKellyWorldPos();
+    const funnelP = P(kp.wx, kp.wy, 1.65);
+    chuteTip = {
+      x: chuteBase.x + (funnelP.x - chuteBase.x) * M.chuteOut,
+      y: chuteBase.y + (funnelP.y - chuteBase.y) * M.chuteOut
+    };
+  } else {
+    chuteTip = P(cx - fx * 2.65, cy - fy * 2.65, 1.15);
+  }
+  ctx.strokeStyle = '#475569'; ctx.lineWidth = Math.max(4, 6.5 * P.zoom); ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(chuteBase.x, chuteBase.y); ctx.lineTo(chuteTip.x, chuteTip.y); ctx.stroke();
+  ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = Math.max(1.5, 2.5 * P.zoom);
+  ctx.beginPath(); ctx.moveTo(chuteBase.x, chuteBase.y - 1.5); ctx.lineTo(chuteTip.x, chuteTip.y - 1.5); ctx.stroke();
+
+  // Animated Flowing Concrete Stream when pouring!
+  if (M.state === 'pouring' && state.rig.pouring) {
+    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = Math.max(3, 5 * P.zoom);
+    ctx.beginPath(); ctx.moveTo(chuteTip.x, chuteTip.y); ctx.lineTo(chuteTip.x, chuteTip.y + 18 * P.zoom); ctx.stroke();
+  }
+
+  // Draw 3 near-side wheels last so they sit cleanly in front of the chassis
+  for (let i = 3; i < 6; i++) {
+    drawIsoWheel(ctx, P, wheels[i].wx, wheels[i].wy, 0, 0.44, a, M.wheelPhase, '#cbd5e1');
+  }
+}
+
+/* ---------- ANIMATED SITE WORKERS ---------- */
+function drawWorker(ctx, P, w) {
+  const b = P(w.wx, w.wy, 0);
+  const bob = Math.abs(Math.sin(w.phase)) * 2.2 * P.zoom;
+  const s = P.zoom;
+  // Shadow
+  ctx.fillStyle = 'rgba(0,0,0,0.3)';
+  ctx.beginPath(); ctx.ellipse(b.x, b.y, 5.5 * s, 2.8 * s, 0, 0, Math.PI * 2); ctx.fill();
+  // Legs
+  ctx.strokeStyle = '#1e293b'; ctx.lineWidth = Math.max(1.8, 2.6 * s);
+  ctx.beginPath();
+  ctx.moveTo(b.x - 2 * s, b.y - 7 * s); ctx.lineTo(b.x - 2.5 * s, b.y);
+  ctx.moveTo(b.x + 2 * s, b.y - 7 * s); ctx.lineTo(b.x + 2.5 * s, b.y);
+  ctx.stroke();
+  // Hi-vis vest torso with reflective stripes
+  ctx.fillStyle = w.vest;
+  ctx.fillRect(b.x - 4.2 * s, b.y - 16 * s - bob, 8.4 * s, 9.5 * s);
+  ctx.fillStyle = '#e2e8f0';
+  ctx.fillRect(b.x - 4.2 * s, b.y - 11.5 * s - bob, 8.4 * s, 1.8 * s);
+  // Head & Hard Hat
+  ctx.fillStyle = '#f3c69f';
+  ctx.beginPath(); ctx.arc(b.x, b.y - 19 * s - bob, 3.2 * s, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = w.hat;
+  ctx.beginPath(); ctx.arc(b.x, b.y - 20.5 * s - bob, 3.8 * s, Math.PI, 0); ctx.fill();
+  ctx.fillRect(b.x - 4.8 * s, b.y - 20.5 * s - bob, 9.6 * s, 1.5 * s);
+}
+
+/* ---------- MAIN PLAYFIELD RENDER ENTRY ---------- */
+function renderGameCanvas(canvas) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const W = canvas.clientWidth;
+  const H = canvas.clientHeight;
+  if (W < 10 || H < 10) return;
+  if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.save();
+  ctx.scale(dpr, dpr);
+
+  const P = makeProjector(W, H);
+  drawAtmosphereAndGround(ctx, P, W, H);
+  drawSiteProps(ctx, P);
+  drawPiles(ctx, P);
+
+  // Depth-sort all dynamic actors (Rig, Wheel Loader, Concrete Mixer, Workers) by screen Y
+  const actors = [
+    { y: P(state.rig.wx, state.rig.wy).y, draw: () => drawDrillingRig(ctx, P) },
+    { y: P(state.loader.wx, state.loader.wy).y, draw: () => drawWheelLoader(ctx, P) },
+    { y: P(state.mixer.wx, state.mixer.wy).y, draw: () => drawConcreteMixer(ctx, P) },
+    ...state.workers.map(w => ({ y: P(w.wx, w.wy).y, draw: () => drawWorker(ctx, P, w) }))
+  ];
+  actors.sort((a, b) => a.y - b.y);
+  for (const act of actors) act.draw();
+
+  // Particles on top
+  for (const pt of state.particles) {
+    const sp = P(pt.wx, pt.wy, pt.wz);
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, Math.min(1, pt.life / pt.maxLife));
+    ctx.fillStyle = pt.color;
+    ctx.beginPath();
+    ctx.arc(sp.x, sp.y, pt.size * P.zoom, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  ctx.restore();
+}
+
+/* ---------- DEDICATED GEOLOGICAL CROSS-SECTION RENDERER ---------- */
+function renderSectionCanvas(canvas) {
+  if (!canvas || canvas.clientWidth < 20 || canvas.clientHeight < 20) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const W = canvas.clientWidth;
+  const H = canvas.clientHeight;
+  if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.save();
+  ctx.scale(dpr, dpr);
+
+  const lvl = state.level;
+  const p = state.activePile || state.piles.find(x => x.status !== 'done') || state.piles[0];
+  const maxD = lvl.targetDepth + 1.5;
+  const padTop = 22, padBot = 16, leftAxis = 34, rightPad = 8;
+  const plotW = W - leftAxis - rightPad;
+  const plotH = H - padTop - padBot;
+  const yOf = d => padTop + (d / maxD) * plotH;
+
+  // Sky strip above ground
+  ctx.fillStyle = '#1e3a5f';
+  ctx.fillRect(0, 0, W, padTop);
+  ctx.fillStyle = '#4d7c0f';
+  ctx.fillRect(leftAxis, padTop - 3, plotW, 4);
+
+  // 1. Soil Strata Layers with Crisp Textures
+  for (const st of lvl.strata) {
+    const y1 = yOf(st.from), y2 = yOf(Math.min(maxD, st.to));
+    ctx.fillStyle = st.color;
+    ctx.fillRect(leftAxis, y1, plotW, y2 - y1);
+
+    // Subtle geological pattern
+    ctx.save();
+    if (st.water) {
+      // Shimmering groundwater streaks
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.25)';
+      ctx.fillRect(leftAxis, y1, plotW, y2 - y1);
+      ctx.strokeStyle = 'rgba(125, 211, 252, 0.55)';
+      ctx.lineWidth = 1;
+      for (let y = y1 + 6; y < y2 - 2; y += 8) {
+        const shift = Math.sin(state.time * 2.5 + y) * 4;
+        ctx.beginPath(); ctx.moveTo(leftAxis + 6 + shift, y); ctx.lineTo(leftAxis + plotW - 10 + shift, y); ctx.stroke();
+      }
+    } else if (st.type === 'rock') {
+      // Diagonal bedrock fracture hatching
+      ctx.strokeStyle = 'rgba(203, 213, 225, 0.22)';
+      ctx.lineWidth = 1;
+      for (let x = leftAxis - 40; x < W; x += 14) {
+        ctx.beginPath(); ctx.moveTo(x, y1); ctx.lineTo(x + 20, y2); ctx.stroke();
+      }
+    }
+    ctx.restore();
+
+    // Stratum label on right
+    ctx.fillStyle = 'rgba(15, 20, 28, 0.72)';
+    ctx.font = 'bold 9.5px sans-serif';
+    const tw = ctx.measureText(st.name).width + 6;
+    ctx.fillRect(W - rightPad - tw - 2, y1 + 3, tw, 13);
+    ctx.fillStyle = st.water ? '#7dd3fc' : '#f1f5f9';
+    ctx.textAlign = 'right';
+    ctx.fillText(st.name, W - rightPad - 5, y1 + 12.5);
+  }
+
+  // Depth Axis Ticks (0m, 3m, 6m, 9m, 12m, 15m)
+  ctx.fillStyle = '#0d1218';
+  ctx.fillRect(0, padTop, leftAxis, H - padTop);
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '10px monospace';
+  ctx.textAlign = 'right';
+  for (let d = 0; d <= Math.ceil(lvl.targetDepth); d += 3) {
+    const y = yOf(d);
+    ctx.fillText(d + 'м', leftAxis - 5, y + 3);
+    ctx.strokeStyle = 'rgba(148,163,184,0.35)';
+    ctx.beginPath(); ctx.moveTo(leftAxis - 3, y); ctx.lineTo(leftAxis + 3, y); ctx.stroke();
+  }
+
+  // Design Depth Red Dashed Line & Bedrock Embedment
+  const yTarget = yOf(lvl.targetDepth);
+  ctx.save();
+  ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 1.4; ctx.setLineDash([4, 3]);
+  ctx.beginPath(); ctx.moveTo(leftAxis, yTarget); ctx.lineTo(W - rightPad, yTarget); ctx.stroke();
+  ctx.fillStyle = '#fca5a5'; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText(`Проект ${lvl.targetDepth.toFixed(1)}м (скала ${lvl.rockEmbed}м)`, leftAxis + 4, yTarget + 11);
+  ctx.restore();
+
+  // 2. Borehole Column (Centered in left-mid of plot)
+  const holeX = leftAxis + plotW * 0.36;
+  const holeW = 36;
+
+  // In Level 3 (Secant Wall): draw adjacent interlocking primary concrete piles on left & right!
+  if (lvl.secant && p.role === 'secondary') {
+    const overlap = 8;
+    const adjY2 = yOf(lvl.targetDepth);
+    for (const side of [-1, 1]) {
+      const ax = holeX + side * (holeW - overlap);
+      ctx.fillStyle = 'rgba(156, 163, 175, 0.72)';
+      ctx.fillRect(ax - holeW / 2, padTop, holeW, adjY2 - padTop);
+      ctx.strokeStyle = '#475569'; ctx.lineWidth = 1;
+      ctx.strokeRect(ax - holeW / 2, padTop, holeW, adjY2 - padTop);
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 8.5px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('ПЕРВ.', ax, padTop + 14);
+    }
+  }
+
+  // Excavated Borehole Shaft
+  const holeBotY = yOf(Math.max(p.depth, p.casingDepth));
+  if (holeBotY > padTop) {
+    ctx.fillStyle = '#14110f';
+    ctx.fillRect(holeX - holeW / 2, padTop, holeW, yOf(p.depth) - padTop);
+  }
+
+  // Bottom Sludge Indicator
+  if (p.sludge > 0.5 && p.depth > 0.5) {
+    const slH = Math.min(14, (p.sludge / 30) * 14);
+    ctx.fillStyle = p.sludge > 5 ? '#f59e0b' : '#22c55e';
+    ctx.fillRect(holeX - holeW / 2 + 1, yOf(p.depth) - slH, holeW - 2, slH);
+  }
+
+  // Rising Concrete Column (during pour or done)
+  if (p.concreteDepth > 0.05) {
+    const cTopY = yOf(p.concreteLevel);
+    const cBotY = yOf(lvl.targetDepth);
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillRect(holeX - holeW / 2 + 1, cTopY, holeW - 2, cBotY - cTopY);
+    ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(holeX - holeW / 2, cTopY); ctx.lineTo(holeX + holeW / 2, cTopY); ctx.stroke();
+  }
+
+  // Rebar Cage inside borehole (when lowering or installed)
+  if (p.cageInstalled || (state.rig.stage === 'cage' && state.rig.cageLowering > 0)) {
+    const frac = p.cageInstalled ? 1 : state.rig.cageLowering;
+    const cBotY = yOf(lvl.targetDepth * frac);
+    const cTopY = Math.max(padTop, cBotY - (yOf(lvl.targetDepth) - padTop));
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.4;
+    for (const dx of [-10, -3, 3, 10]) {
+      ctx.beginPath(); ctx.moveTo(holeX + dx, cTopY); ctx.lineTo(holeX + dx, cBotY); ctx.stroke();
+    }
+  }
+
+  // Sectional Steel Casing Pipe Walls with 3m Joint Locks & Cutting Shoe!
+  if (p.casingDepth > 0.05) {
+    const casBotY = yOf(p.casingDepth);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillRect(holeX - holeW / 2 - 3, padTop - 4, 3.5, casBotY - padTop + 4);
+    ctx.fillRect(holeX + holeW / 2 - 0.5, padTop - 4, 3.5, casBotY - padTop + 4);
+    // 3m Section Joint Locks (замковые стыки)
+    ctx.fillStyle = '#facc15';
+    for (let s = 3; s < p.casingDepth; s += 3) {
+      const jy = yOf(p.casingDepth - s);
+      ctx.fillRect(holeX - holeW / 2 - 4, jy - 1.5, 5.5, 3);
+      ctx.fillRect(holeX + holeW / 2 - 1.5, jy - 1.5, 5.5, 3);
+    }
+    // Cutting Shoe Teeth at bottom of casing
+    ctx.fillStyle = '#f97316';
+    ctx.fillRect(holeX - holeW / 2 - 3.5, casBotY - 2, 4.5, 4);
+    ctx.fillRect(holeX + holeW / 2 - 1, casBotY - 2, 4.5, 4);
+  }
+
+  // Active Drilling Tool or Tremie Pipe (ВПТ)
+  if (state.rig.stage === 'drill' && state.activePile === p) {
+    const toolY = yOf(state.rig.kellyY);
+    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(holeX, 0); ctx.lineTo(holeX, toolY); ctx.stroke();
+    ctx.fillStyle = state.rig.tool === 'rock' ? '#f97316' : '#f5b800';
+    ctx.fillRect(holeX - 11, Math.max(padTop, toolY - 12), 22, 12);
+  } else if (state.rig.stage === 'pour' && state.rig.tremieDepth > 0.2) {
+    const trY = yOf(state.rig.tremieDepth);
+    ctx.strokeStyle = '#f97316'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(holeX, 2); ctx.lineTo(holeX, trY); ctx.stroke();
+  }
+
+  ctx.restore();
+}
+
+
+/* ============================================================================
+   СВАЯ · БУРОВАЯ R-250 PRO — UI, ERGONOMIC DOCK CONTROLS & GAME LOOP
+   ============================================================================ */
+let lastDockStage = null;
+let lastDockSubKey = null;
+
+function bindHoldButton(btn, holdKey) {
+  if (!btn) return;
+  const start = (e) => {
+    e.preventDefault();
+    sound.init();
+    state.touchHold[holdKey] = true;
+    btn.classList.add('pressed');
+  };
+  const end = (e) => {
+    if (e) e.preventDefault();
+    state.touchHold[holdKey] = false;
+    btn.classList.remove('pressed');
+  };
+  btn.addEventListener('pointerdown', start);
+  btn.addEventListener('pointerup', end);
+  btn.addEventListener('pointerleave', end);
+  btn.addEventListener('pointercancel', end);
+}
+
+function renderDockControls() {
+  const rig = state.rig;
+  const p = state.activePile;
+  const subKey = rig.stage === 'drill'
+    ? `${rig.tool}-${rig.crowd}-${p ? p.casingSections : 0}`
+    : rig.stage === 'pour'
+    ? `${rig.tremieDepth > 0.5 ? 1 : 0}-${p ? p.casingSections : 0}`
+    : rig.stage;
+
+  if (lastDockStage === rig.stage && lastDockSubKey === subKey) return;
+  lastDockStage = rig.stage;
+  lastDockSubKey = subKey;
+
+  const row = document.getElementById('controlsRow');
+  if (!row) return;
+
+  if (rig.stage === 'drive') {
+    row.innerHTML = `
+      <div class="ctrl-group">
+        <button class="cbtn" id="btnLeft"><span class="ico">↺</span><span class="lbl">Лево</span></button>
+        <button class="cbtn" id="btnFwd"><span class="ico">▲</span><span class="lbl">Вперёд</span></button>
+        <button class="cbtn" id="btnRev"><span class="ico">▼</span><span class="lbl">Назад</span></button>
+        <button class="cbtn" id="btnRight"><span class="ico">↻</span><span class="lbl">Право</span></button>
+      </div>
+      <div class="ctrl-group">
+        <button class="cbtn" id="btnSlewL"><span class="ico">⟲</span><span class="lbl">Башня Л</span></button>
+        <button class="cbtn" id="btnSlewR"><span class="ico">⟳</span><span class="lbl">Башня П</span></button>
+        <button class="cbtn primary" id="btnLockPile" style="min-width:98px;"><span class="ico">🎯</span><span class="lbl">Встать на сваю</span></button>
+      </div>
+    `;
+    bindHoldButton(document.getElementById('btnLeft'), 'left');
+    bindHoldButton(document.getElementById('btnFwd'), 'fwd');
+    bindHoldButton(document.getElementById('btnRev'), 'rev');
+    bindHoldButton(document.getElementById('btnRight'), 'right');
+    bindHoldButton(document.getElementById('btnSlewL'), 'slewL');
+    bindHoldButton(document.getElementById('btnSlewR'), 'slewR');
+    document.getElementById('btnLockPile').addEventListener('click', () => { sound.init(); actionLockOnPile(); });
+  }
+  else if (rig.stage === 'drill') {
+    row.innerHTML = `
+      <div class="ctrl-group">
+        <button class="cbtn primary" id="btnDrill"><span class="ico">⬇</span><span class="lbl">Бурить</span></button>
+        <button class="cbtn" id="btnHoist"><span class="ico">⬆</span><span class="lbl">Поднять</span></button>
+        <button class="cbtn orange" id="btnSpinOff"><span class="ico">💨</span><span class="lbl">Сброс</span></button>
+        <button class="cbtn cyan" id="btnAddCas"><span class="ico">🔩</span><span class="lbl">+Секц 3м</span></button>
+        <button class="cbtn cyan" id="btnPressCas"><span class="ico">⏬</span><span class="lbl">Обсадить</span></button>
+      </div>
+      <div class="dock-gauges">
+        <div class="gbar">
+          <div class="gbar-head"><span>Грунт в буре</span><span id="gSpoilVal">0%</span></div>
+          <div class="gbar-track"><div class="gbar-fill" id="gSpoilBar"></div></div>
+        </div>
+        <div class="gbar">
+          <div class="gbar-head"><span>Момент / Нагрев</span><span id="gTorqueVal">0%</span></div>
+          <div class="gbar-track"><div class="gbar-fill green" id="gTorqueBar"></div></div>
+        </div>
+      </div>
+      <div class="ctrl-group">
+        <button class="cbtn ${rig.tool === 'auger' ? 'active-mode' : ''}" id="btnToolAuger"><span class="ico">🌀</span><span class="lbl">Шнек</span></button>
+        <button class="cbtn ${rig.tool === 'bucket' ? 'active-mode' : ''}" id="btnToolBucket"><span class="ico">🪣</span><span class="lbl">Ковш</span></button>
+        <button class="cbtn ${rig.tool === 'rock' ? 'active-mode' : ''}" id="btnToolRock"><span class="ico">🪨</span><span class="lbl">Скала</span></button>
+        <button class="cbtn ${rig.crowd === 1 ? 'active-mode' : ''}" id="btnCr1"><span class="ico">1</span><span class="lbl">Тихо</span></button>
+        <button class="cbtn ${rig.crowd === 2 ? 'active-mode' : ''}" id="btnCr2"><span class="ico">2</span><span class="lbl">Норм</span></button>
+        <button class="cbtn ${rig.crowd === 3 ? 'active-mode' : ''}" id="btnCr3"><span class="ico">3</span><span class="lbl">Макс</span></button>
+        <button class="cbtn green" id="btnNextStage"><span class="ico">✓</span><span class="lbl">Далее</span></button>
+      </div>
+    `;
+    bindHoldButton(document.getElementById('btnDrill'), 'drill');
+    bindHoldButton(document.getElementById('btnHoist'), 'hoist');
+    bindHoldButton(document.getElementById('btnPressCas'), 'casing');
+    document.getElementById('btnSpinOff').addEventListener('click', () => { sound.init(); actionSpinOff(); });
+    document.getElementById('btnAddCas').addEventListener('click', () => { sound.init(); actionAddCasingSection(); });
+    document.getElementById('btnToolAuger').addEventListener('click', () => actionSetTool('auger'));
+    document.getElementById('btnToolBucket').addEventListener('click', () => actionSetTool('bucket'));
+    document.getElementById('btnToolRock').addEventListener('click', () => actionSetTool('rock'));
+    document.getElementById('btnCr1').addEventListener('click', () => actionSetCrowd(1));
+    document.getElementById('btnCr2').addEventListener('click', () => actionSetCrowd(2));
+    document.getElementById('btnCr3').addEventListener('click', () => actionSetCrowd(3));
+    document.getElementById('btnNextStage').addEventListener('click', () => actionProceedToCageOrPour());
+  }
+  else if (rig.stage === 'cage') {
+    row.innerHTML = `
+      <div class="ctrl-group">
+        <button class="cbtn primary" id="btnLowerCage" style="min-width:165px;"><span class="ico">🏗</span><span class="lbl">Опустить армокаркас</span></button>
+      </div>
+      <div class="dock-gauges" style="flex:1; max-width:260px;">
+        <div class="gbar">
+          <div class="gbar-head"><span>Погружение каркаса (с центраторами)</span><span id="gCageVal">0%</span></div>
+          <div class="gbar-track"><div class="gbar-fill cyan" id="gCageBar"></div></div>
+        </div>
+      </div>
+    `;
+    bindHoldButton(document.getElementById('btnLowerCage'), 'cage');
+  }
+  else if (rig.stage === 'pour') {
+    row.innerHTML = `
+      <div class="ctrl-group">
+        <button class="cbtn cyan" id="btnLowerTremie" ${rig.tremieDepth > 0.5 ? 'disabled' : ''}><span class="ico">⬇</span><span class="lbl">Опустить ВПТ</span></button>
+        <button class="cbtn primary" id="btnPour" style="min-width:118px;"><span class="ico">🚛</span><span class="lbl">Подать бетон</span></button>
+        <button class="cbtn" id="btnLiftTremie"><span class="ico">⬆</span><span class="lbl">Поднять ВПТ</span></button>
+        <button class="cbtn orange" id="btnPullCas"><span class="ico">🔩</span><span class="lbl">Извлечь обс.</span></button>
+      </div>
+      <div class="dock-gauges" style="min-width:155px;">
+        <div class="gbar">
+          <div class="gbar-head"><span>Бетон в свае</span><span id="gConcVal">0%</span></div>
+          <div class="gbar-track"><div class="gbar-fill green" id="gConcBar"></div></div>
+        </div>
+        <div class="gbar">
+          <div class="gbar-head"><span>Заглубление ВПТ</span><span id="gTremieVal">—</span></div>
+          <div class="gbar-track"><div class="gbar-fill cyan" id="gTremieBar"></div></div>
+        </div>
+      </div>
+    `;
+    document.getElementById('btnLowerTremie').addEventListener('click', () => { sound.init(); actionLowerTremie(); });
+    bindHoldButton(document.getElementById('btnPour'), 'pour');
+    document.getElementById('btnLiftTremie').addEventListener('click', () => { sound.init(); actionLiftTremie(); });
+    document.getElementById('btnPullCas').addEventListener('click', () => { sound.init(); actionExtractCasingSection(); });
+  }
+}
+
+function renderUI() {
+  renderDockControls();
+
+  const rig = state.rig;
+  const p = state.activePile;
+  const doneCount = state.piles.filter(x => x.status === 'done').length;
+
+  // Top bar pills
+  document.getElementById('hudLevelName').textContent = `${state.level.code} · ${state.level.name}`;
+  document.getElementById('hudPileCount').textContent = `${doneCount}/${state.piles.length}`;
+  document.getElementById('hudScore').textContent = state.score;
+
+  const stageNames = {
+    drive: '1. Переезд и наведение',
+    drill: '2. Обсадка и бурение',
+    cage:  '3. Армокаркас',
+    pour:  '4. Бетон ВПТ + извлечение'
+  };
+  document.getElementById('hudStage').textContent = stageNames[rig.stage] || '';
+
+  // Contextual hint strip & mini telemetry
+  const hintEl = document.getElementById('hintText');
+  const miniEl = document.getElementById('miniTelemetry');
+
+  if (rig.stage === 'drive') {
+    const { pile, dist } = getNearestAvailablePile();
+    const lockBtn = document.getElementById('btnLockPile');
+    if (pile && dist <= 1.35) {
+      hintEl.textContent = `🎯 Ось келли наведена на сваю ${pile.label} (${dist.toFixed(2)} м) — нажмите «Встать на сваю»!`;
+      if (lockBtn) { lockBtn.classList.remove('primary'); lockBtn.classList.add('green'); }
+    } else if (pile) {
+      hintEl.textContent = `Подведите буровую к свае ${pile.label} (осталось ${dist.toFixed(1)} м). Клавиши: WASD / Стрелки, Q/E башня.`;
+      if (lockBtn) { lockBtn.classList.add('primary'); lockBtn.classList.remove('green'); }
+    }
+    miniEl.innerHTML = `<span class="mt-item">Свая: <b>${pile ? pile.label : '—'}</b></span><span class="mt-item">Дист: <b>${pile ? dist.toFixed(1) + 'м' : '—'}</b></span>`;
+  } else if (p) {
+    const lead = p.casingDepth - p.depth;
+    const strat = getStratumAt(p.depth);
+    const leadBad = strat.unstable && lead < 0;
+
+    if (rig.stage === 'drill') {
+      if (p.depth >= state.level.targetDepth - 0.05 && p.sludge > 5) {
+        hintEl.textContent = `🧹 Проектная глубина ${state.level.targetDepth}м! Зачистите шлам ковшовым буром до ≤ 5 см (сейчас ${p.sludge.toFixed(0)} см).`;
+      } else if (p.depth >= state.level.targetDepth - 0.05) {
+        hintEl.textContent = `✅ Глубина ${state.level.targetDepth}м и забой чист! Поднимите бур (↑) и нажмите «Далее».`;
+      } else if (leadBad) {
+        hintEl.textContent = `⚠️ ВНИМАНИЕ (СП 45): слой «${strat.name}» неустойчив! Нарастите и задавите обсадку с опережением забоя!`;
+      } else {
+        hintEl.textContent = `Слой: ${strat.name} · Забой ${p.depth.toFixed(1)}/${state.level.targetDepth}м · Обсадка ${p.casingDepth.toFixed(1)}м (${p.casingSections} секц.)`;
+      }
+      miniEl.innerHTML = `
+        <span class="mt-item">Забой: <b>${p.depth.toFixed(1)}м</b></span>
+        <span class="mt-item ${leadBad ? 'bad' : 'ok'}">Обс: <b>${p.casingDepth.toFixed(1)}м</b></span>
+        <span class="mt-item ${p.sludge > 5 ? 'bad' : 'ok'}">Шлам: <b>${p.sludge.toFixed(0)}см</b></span>
+      `;
+      // Update gauges
+      const gSp = document.getElementById('gSpoilBar'), gSpV = document.getElementById('gSpoilVal');
+      if (gSp) {
+        gSp.style.width = rig.spoilFill.toFixed(0) + '%';
+        gSp.className = 'gbar-fill ' + (rig.spoilFill >= 90 ? 'red' : '');
+        gSpV.textContent = rig.spoilFill.toFixed(0) + '%';
+      }
+      const gTq = document.getElementById('gTorqueBar'), gTqV = document.getElementById('gTorqueVal');
+      if (gTq) {
+        gTq.style.width = rig.torque.toFixed(0) + '%';
+        gTq.className = 'gbar-fill ' + (rig.torque > 82 || rig.overheated ? 'red' : 'green');
+        gTqV.textContent = rig.overheated ? 'ПЕРЕГРЕВ' : `${rig.torque.toFixed(0)}%`;
+      }
+    } else if (rig.stage === 'cage') {
+      hintEl.textContent = 'Зажмите «Опустить армокаркас» — установка каркаса с центраторами на проектную глубину.';
+      miniEl.innerHTML = `<span class="mt-item">Каркас: <b>${Math.round(rig.cageLowering * 100)}%</b></span>`;
+      const gC = document.getElementById('gCageBar'), gCV = document.getElementById('gCageVal');
+      if (gC) { gC.style.width = Math.round(rig.cageLowering * 100) + '%'; gCV.textContent = Math.round(rig.cageLowering * 100) + '%'; }
+    } else if (rig.stage === 'pour') {
+      const sub = Math.max(0, rig.tremieDepth - p.concreteLevel);
+      const casBuried = Math.max(0, p.casingDepth - p.concreteLevel);
+      hintEl.textContent = rig.tremieDepth < 1
+        ? '1) Опустите трубу ВПТ на забой · 2) Подавайте бетон · 3) По мере подъёма бетона извлекайте обсадку и поднимайте ВПТ.'
+        : `ВПТ в бетоне: ${sub.toFixed(1)} м (норма 1.5–6 м) · Обсадка в бетоне: ${casBuried.toFixed(1)} м (секц: ${p.casingSections})`;
+      miniEl.innerHTML = `
+        <span class="mt-item ok">Бетон: <b>${Math.round((p.concreteDepth / state.level.targetDepth) * 100)}%</b></span>
+        <span class="mt-item">Обс: <b>${p.casingSections}с</b></span>
+      `;
+      const pct = Math.round((p.concreteDepth / state.level.targetDepth) * 100);
+      const gCo = document.getElementById('gConcBar'), gCoV = document.getElementById('gConcVal');
+      if (gCo) { gCo.style.width = pct + '%'; gCoV.textContent = pct + '%'; }
+      const gTr = document.getElementById('gTremieBar'), gTrV = document.getElementById('gTremieVal');
+      if (gTr) {
+        gTr.style.width = Math.min(100, (sub / 6.5) * 100) + '%';
+        gTr.className = 'gbar-fill ' + (sub > 5.8 ? 'red' : 'cyan');
+        gTrV.textContent = rig.tremieDepth > 0.5 ? sub.toFixed(1) + 'м' : '—';
+      }
+    }
+  }
+
+  // Right Side Panel Telemetry Cards
+  const sp = p || state.piles.find(x => x.status !== 'done') || state.piles[0];
+  if (sp) {
+    document.getElementById('sidePileTitle').textContent = `Разрез · Свая ${sp.label} (${sp.role === 'primary' ? 'Первич.' : sp.role === 'secondary' ? 'Секущ.' : 'Ø1020'})`;
+    document.getElementById('tDepth').textContent = `${sp.depth.toFixed(1)} / ${state.level.targetDepth.toFixed(1)} м`;
+    document.getElementById('tCasing').textContent = `${sp.casingDepth.toFixed(1)} м (${sp.casingSections} с.)`;
+    const lead = sp.casingDepth - sp.depth;
+    const strat = getStratumAt(sp.depth);
+    const tLead = document.getElementById('tLead');
+    tLead.textContent = (lead >= 0 ? '+' : '') + lead.toFixed(1) + ' м';
+    tLead.className = 'tv ' + (strat.unstable && lead < 0 ? 'bad' : 'ok');
+    const tSludge = document.getElementById('tSludge');
+    tSludge.textContent = `${sp.sludge.toFixed(0)} см`;
+    tSludge.className = 'tv ' + (sp.sludge > 5 ? 'warn' : 'ok');
+  }
+
+  // Render floating non-blocking toasts
+  const tw = document.getElementById('toastWrap');
+  tw.innerHTML = state.toasts.map(t => `<div class="toast ${t.kind}">${t.msg}</div>`).join('');
+}
+
+/* ---------- MODALS ---------- */
+function openLevelsModal() {
+  const list = document.getElementById('levelsList');
+  list.innerHTML = LEVELS.map((lvl, i) => {
+    const st = state.progress.stars[lvl.id] || 0;
+    const starsStr = '★'.repeat(st) + '☆'.repeat(3 - st);
+    return `
+      <div class="level-card ${i === state.levelIdx ? 'current' : ''}" data-lvl="${i}">
+        <div>
+          <div class="lc-title">${lvl.code} — ${lvl.name}</div>
+          <div class="lc-desc">${lvl.shortDesc}</div>
+        </div>
+        <div class="lc-stars">${starsStr}</div>
+      </div>
+    `;
+  }).join('');
+  list.querySelectorAll('.level-card').forEach(el => {
+    el.addEventListener('click', () => {
+      initLevel(Number(el.dataset.lvl));
+      closeAllModals();
+    });
+  });
+  document.getElementById('modalLevels').classList.add('open');
+}
+
+function openTechModal() {
+  document.getElementById('modalTech').classList.add('open');
+}
+
+function openLevelCompleteModal(avgStars) {
+  document.getElementById('lcTitle').textContent = `🏆 ${state.level.code} выполнен!`;
+  document.getElementById('lcStars').textContent = '★'.repeat(avgStars) + '☆'.repeat(3 - avgStars);
+  document.getElementById('lcSummary').textContent = `Все сваи объекта «${state.level.name}» приняты по нормам СП 45.13330. Набрано очков: ${state.score}.`;
+  const nextBtn = document.getElementById('btnNextLevel');
+  nextBtn.style.display = state.levelIdx < LEVELS.length - 1 ? 'inline-block' : 'none';
+  document.getElementById('modalComplete').classList.add('open');
+}
+
+function closeAllModals() {
+  document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open'));
+}
+
+/* ---------- KEYBOARD & BOOTSTRAP ---------- */
+window.addEventListener('keydown', (e) => {
+  state.keys[e.code] = true;
+  if (e.code === 'Enter' && state.rig.stage === 'drive') actionLockOnPile();
+  if (e.code === 'Space' && state.rig.stage === 'drill') { e.preventDefault(); actionSpinOff(); }
+  if (e.code === 'Digit1') actionSetCrowd(1);
+  if (e.code === 'Digit2') actionSetCrowd(2);
+  if (e.code === 'Digit3') actionSetCrowd(3);
+  if (e.code === 'KeyR' && state.rig.stage === 'drill') actionAddCasingSection();
+});
+window.addEventListener('keyup', (e) => { state.keys[e.code] = false; });
+
+function bootGame() {
+  document.getElementById('btnLevels').addEventListener('click', openLevelsModal);
+  document.getElementById('btnTech').addEventListener('click', openTechModal);
+  document.getElementById('btnMute').addEventListener('click', (e) => {
+    sound.setMuted(!sound.muted);
+    e.currentTarget.textContent = sound.muted ? '🔇' : '🔊';
+  });
+  document.getElementById('btnToggleSection').addEventListener('click', () => {
+    document.getElementById('sidePanel').classList.toggle('open');
+  });
+  document.getElementById('btnCloseSide').addEventListener('click', () => {
+    document.getElementById('sidePanel').classList.remove('open');
+  });
+  document.querySelectorAll('[data-close-modal]').forEach(b => b.addEventListener('click', closeAllModals));
+  document.getElementById('btnReplayLevel').addEventListener('click', () => { initLevel(state.levelIdx); closeAllModals(); });
+  document.getElementById('btnNextLevel').addEventListener('click', () => {
+    if (state.levelIdx < LEVELS.length - 1) initLevel(state.levelIdx + 1);
+    closeAllModals();
+  });
+
+  // Expose safe QA / inspection helper on window
+  window.__R250__ = { state, LEVELS, initLevel, actionLockOnPile, actionAddCasingSection, actionSetTool, actionSpinOff, actionLowerTremie, enterPourStage, renderUI };
+
+  initLevel(0);
+
+  const gameCanvas = document.getElementById('gameCanvas');
+  const sectionCanvas = document.getElementById('sectionCanvas');
+  let lastTs = performance.now();
+  let uiAccum = 0;
+
+  function frame(ts) {
+    const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+    lastTs = ts;
+    tick(dt);
+    renderGameCanvas(gameCanvas);
+    renderSectionCanvas(sectionCanvas);
+    uiAccum += dt;
+    if (uiAccum >= 0.08) {
+      uiAccum = 0;
+      renderUI();
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+window.addEventListener('DOMContentLoaded', bootGame);
+
+</script>
+</body>
+</html>

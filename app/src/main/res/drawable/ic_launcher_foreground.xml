@@ -1,0 +1,18 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Crawler track -->
+    <path android:fillColor="#334155" android:pathData="M28,72 L72,72 C76,72 76,80 72,80 L28,80 C24,80 24,72 28,72 Z" />
+    <!-- SANY Yellow Upper House -->
+    <path android:fillColor="#f5b800" android:pathData="M30,52 L66,52 L66,70 L30,70 Z" />
+    <!-- Glazed Cab -->
+    <path android:fillColor="#38bdf8" android:pathData="M52,55 L63,55 L63,64 L52,64 Z" />
+    <!-- Tall Lattice Mast -->
+    <path android:fillColor="#fbbf24" android:pathData="M68,20 L76,20 L76,78 L68,78 Z" />
+    <!-- Rotary Head -->
+    <path android:fillColor="#f97316" android:pathData="M65,44 L79,44 L79,54 L65,54 Z" />
+    <!-- Boom -->
+    <path android:fillColor="#d97706" android:pathData="M58,52 L70,34 L73,37 L61,55 Z" />
+</vector>
