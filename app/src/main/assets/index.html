@@ -433,7 +433,6 @@ html, body {
   <div id="controlsRow"></div>
 </footer>
 
-<!-- MODAL: LEVEL SELECT -->
 <div class="modal-backdrop" id="modalLevels">
   <div class="modal">
     <h2><span>Выбор объекта (уровня)</span><button class="icon-btn" data-close-modal>✕</button></h2>
@@ -445,7 +444,6 @@ html, body {
   </div>
 </div>
 
-<!-- MODAL: TECH CARD СП 45.13330 -->
 <div class="modal-backdrop" id="modalTech">
   <div class="modal">
     <h2><span>Техкарта · СП 45.13330 / СП 24.13330</span><button class="icon-btn" data-close-modal>✕</button></h2>
@@ -463,7 +461,6 @@ html, body {
   </div>
 </div>
 
-<!-- MODAL: LEVEL COMPLETE -->
 <div class="modal-backdrop" id="modalComplete">
   <div class="modal" style="text-align:center;">
     <h2 style="justify-content:center;" id="lcTitle">🏆 Объект сдан!</h2>
@@ -1637,7 +1634,7 @@ function ensureGroundPattern() {
 
 function makeProjector(W, H) {
   const isNarrow = W < 620;
-  const zoom = (isNarrow ? Math.min(W / 440, H / 520) : Math.min(W / 820, H / 560)) * 1.05;
+  const zoom = (isNarrow ? Math.min(W / 440, H / 520) : Math.min(W / 820, H / 560)) * 1.05 * (state.cam.zoom || 1.0);
   const cx = W * 0.5;
   const cy = H * (isNarrow ? 0.60 : 0.61);
   const shakeX = state.cam.shake > 0 ? (Math.random() - 0.5) * state.cam.shake * 2.4 : 0;
@@ -2882,6 +2879,999 @@ function renderSectionCanvas(canvas) {
 
   ctx.restore();
 }
+
+
+/* ============================================================================
+   СВАЯ · БУРОВАЯ R-250 PRO v2.1 — PROCEDURAL TEXTURES & REALISTIC HERO MACHINES
+   ============================================================================ */
+let machineTexCache = null;
+
+function ensureMachineTextures(ctx) {
+  if (machineTexCache) return machineTexCache;
+
+  const makeSeeded = (s) => () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+
+  // 1. Weathered SANY Industrial Yellow/Orange Painted Steel (micro-grain, seams, rivets, wear)
+  const cY = document.createElement('canvas');
+  cY.width = 96; cY.height = 96;
+  const gY = cY.getContext('2d');
+  const r1 = makeSeeded(4201);
+  gY.fillStyle = '#e8a608';
+  gY.fillRect(0, 0, 96, 96);
+  // Subtle metallic paint grain & brushed streaks
+  for (let i = 0; i < 420; i++) {
+    const x = r1() * 96, y = r1() * 96;
+    gY.fillStyle = r1() > 0.5 ? 'rgba(255,235,160,0.12)' : 'rgba(95,55,5,0.11)';
+    gY.fillRect(x, y, 2 + r1() * 5, 1);
+  }
+  // Panel seam lines & subtle bolted rivets
+  gY.strokeStyle = 'rgba(60, 35, 5, 0.28)';
+  gY.lineWidth = 1;
+  gY.strokeRect(0.5, 0.5, 47, 47);
+  gY.strokeRect(48.5, 48.5, 47, 47);
+  gY.strokeStyle = 'rgba(255, 240, 180, 0.22)';
+  gY.beginPath(); gY.moveTo(1, 1.5); gY.lineTo(95, 1.5); gY.stroke();
+  // Tiny rivet heads along seams
+  gY.fillStyle = 'rgba(45, 28, 8, 0.35)';
+  for (let k = 6; k < 96; k += 16) {
+    gY.beginPath(); gY.arc(k, 4, 1.1, 0, Math.PI * 2); gY.fill();
+    gY.beginPath(); gY.arc(k, 52, 1.1, 0, Math.PI * 2); gY.fill();
+  }
+
+  // 2. Brushed Dark Steel / Cast Iron (tracks, rotary gearbox, bucket, counterweight)
+  const cS = document.createElement('canvas');
+  cS.width = 96; cS.height = 96;
+  const gS = cS.getContext('2d');
+  const r2 = makeSeeded(7719);
+  gS.fillStyle = '#252e3a';
+  gS.fillRect(0, 0, 96, 96);
+  for (let i = 0; i < 480; i++) {
+    const x = r2() * 96, y = r2() * 96;
+    gS.fillStyle = r2() > 0.45 ? 'rgba(180,198,220,0.09)' : 'rgba(8,12,18,0.18)';
+    gS.fillRect(x, y, 3 + r2() * 8, 1);
+  }
+  // Subtle cast metal speckles
+  for (let i = 0; i < 120; i++) {
+    gS.fillStyle = 'rgba(210,225,245,0.08)';
+    gS.fillRect(r2() * 96, r2() * 96, 1.5, 1.5);
+  }
+
+  // 3. Dried Mud / Clay Splatter Patina (lower crawler frames, fenders, bucket lip)
+  const cM = document.createElement('canvas');
+  cM.width = 96; cM.height = 96;
+  const gM = cM.getContext('2d');
+  const r3 = makeSeeded(9103);
+  for (let i = 0; i < 110; i++) {
+    const x = r3() * 96, y = r3() * 96, rad = 1 + r3() * 3.8;
+    gM.fillStyle = r3() > 0.4 ? 'rgba(128, 94, 58, 0.34)' : 'rgba(90, 64, 38, 0.38)';
+    gM.beginPath(); gM.ellipse(x, y, rad, rad * (0.5 + r3() * 0.6), r3() * 3, 0, Math.PI * 2); gM.fill();
+  }
+
+  // 4. Weathered Black & Yellow Diagonal Hazard Stripes (counterweights)
+  const cH = document.createElement('canvas');
+  cH.width = 48; cH.height = 48;
+  const gH = cH.getContext('2d');
+  gH.fillStyle = '#f0b400';
+  gH.fillRect(0, 0, 48, 48);
+  gH.fillStyle = '#181e26';
+  for (let x = -48; x < 96; x += 16) {
+    gH.beginPath();
+    gH.moveTo(x, 0); gH.lineTo(x + 8, 0);
+    gH.lineTo(x - 16, 48); gH.lineTo(x - 24, 48);
+    gH.closePath(); gH.fill();
+  }
+  // Light wear flecks over stripes
+  const r4 = makeSeeded(5511);
+  for (let i = 0; i < 45; i++) {
+    gH.fillStyle = 'rgba(255,245,210,0.16)';
+    gH.fillRect(r4() * 48, r4() * 48, 2, 1);
+  }
+
+  machineTexCache = {
+    yellow: ctx.createPattern(cY, 'repeat'),
+    steel: ctx.createPattern(cS, 'repeat'),
+    mud: ctx.createPattern(cM, 'repeat'),
+    hazard: ctx.createPattern(cH, 'repeat')
+  };
+  return machineTexCache;
+}
+
+/* ---------- REALISTIC 3D SHADING & MECHANICAL PRIMITIVES ---------- */
+function drawTexturedIsoBox(ctx, P, cx, cy, cz, len, wid, hgt, yaw, opts) {
+  const tex = ensureMachineTextures(ctx);
+  const ca = Math.cos(yaw), sa = Math.sin(yaw);
+  const hl = len * 0.5, hw = wid * 0.5;
+  const local = [[-hl, -hw], [hl, -hw], [hl, hw], [-hl, hw]];
+  const bot = local.map(([lx, ly]) => P(cx + lx * ca - ly * sa, cy + lx * sa + ly * ca, cz));
+  const top = local.map(([lx, ly]) => P(cx + lx * ca - ly * sa, cy + lx * sa + ly * ca, cz + hgt));
+
+  const faces = [
+    { idx: [0, 1], color: opts.cSideA, lit: true },
+    { idx: [1, 2], color: opts.cSideB, lit: false },
+    { idx: [2, 3], color: opts.cSideA, lit: true },
+    { idx: [3, 0], color: opts.cSideB, lit: false }
+  ];
+  faces.forEach(f => {
+    const [a, b] = f.idx;
+    f.depth = (bot[a].y + bot[b].y) * 0.5;
+  });
+  faces.sort((a, b) => a.depth - b.depth);
+
+  const pat = opts.tex === 'yellow' ? tex.yellow : opts.tex === 'steel' ? tex.steel : opts.tex === 'hazard' ? tex.hazard : null;
+
+  // Draw 2 front-facing walls with directional gradient + texture overlay + optional louvers/mud
+  for (let i = 2; i < 4; i++) {
+    const [a, b] = faces[i].idx;
+    const pts = [bot[a], bot[b], top[b], top[a]];
+    drawPoly(ctx, pts, faces[i].color, null);
+    if (pat) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let k = 1; k < 4; k++) ctx.lineTo(pts[k].x, pts[k].y);
+      ctx.closePath();
+      ctx.clip();
+      ctx.globalAlpha = opts.texAlpha ?? 0.42;
+      ctx.fillStyle = pat;
+      ctx.fill();
+      // Subtle vertical ambient occlusion gradient (darker near bottom)
+      const minY = Math.min(top[a].y, top[b].y);
+      const maxY = Math.max(bot[a].y, bot[b].y);
+      const aoG = ctx.createLinearGradient(0, minY, 0, maxY);
+      aoG.addColorStop(0, 'rgba(255,255,255,0.08)');
+      aoG.addColorStop(0.65, 'rgba(0,0,0,0.02)');
+      aoG.addColorStop(1, 'rgba(0,0,0,0.28)');
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = aoG;
+      ctx.fill();
+      // Optional mud splatter along lower third
+      if (opts.mud) {
+        ctx.globalAlpha = 0.65;
+        ctx.fillStyle = tex.mud;
+        ctx.fillRect(Math.min(bot[a].x, bot[b].x) - 4, minY + (maxY - minY) * 0.48, Math.abs(bot[b].x - bot[a].x) + 12, (maxY - minY) * 0.6);
+      }
+      // Optional recessed cooling louver vents on the wider face
+      if (opts.louvers && i === 3) {
+        ctx.globalAlpha = 0.72;
+        ctx.strokeStyle = '#0f141c';
+        ctx.lineWidth = Math.max(1.1, 1.5 * P.zoom);
+        for (let lv = 0.25; lv <= 0.75; lv += 0.12) {
+          const lx1 = top[a].x + (bot[a].x - top[a].x) * lv + (top[b].x - top[a].x) * 0.16;
+          const ly1 = top[a].y + (bot[a].y - top[a].y) * lv + (top[b].y - top[a].y) * 0.16;
+          const lx2 = top[a].x + (bot[a].x - top[a].x) * lv + (top[b].x - top[a].x) * 0.82;
+          const ly2 = top[a].y + (bot[a].y - top[a].y) * lv + (top[b].y - top[a].y) * 0.82;
+          ctx.beginPath(); ctx.moveTo(lx1, ly1); ctx.lineTo(lx2, ly2); ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+    drawPoly(ctx, pts, null, opts.stroke || 'rgba(12,16,24,0.62)', 0.9);
+  }
+
+  // Top face with sunlit gradient, texture, and crisp specular bevel edge
+  drawPoly(ctx, top, opts.cTop, null);
+  if (pat) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(top[0].x, top[0].y);
+    for (let k = 1; k < 4; k++) ctx.lineTo(top[k].x, top[k].y);
+    ctx.closePath();
+    ctx.clip();
+    ctx.globalAlpha = opts.texAlpha ?? 0.36;
+    ctx.fillStyle = pat;
+    ctx.fill();
+    ctx.restore();
+  }
+  drawPoly(ctx, top, null, opts.stroke || 'rgba(12,16,24,0.62)', 0.9);
+  // Subtle metallic specular highlight along sunlit top edge
+  ctx.strokeStyle = 'rgba(255, 250, 225, 0.32)';
+  ctx.lineWidth = Math.max(0.8, 1.1 * P.zoom);
+  ctx.beginPath();
+  ctx.moveTo(top[0].x, top[0].y);
+  ctx.lineTo(top[1].x, top[1].y);
+  ctx.stroke();
+}
+
+function drawPivotPin(ctx, pt, r) {
+  ctx.fillStyle = '#1e293b';
+  ctx.beginPath(); ctx.arc(pt.x, pt.y, r * 1.35, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#cbd5e1';
+  ctx.beginPath(); ctx.arc(pt.x, pt.y, r * 0.82, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#475569';
+  ctx.beginPath(); ctx.arc(pt.x, pt.y, r * 0.35, 0, Math.PI * 2); ctx.fill();
+}
+
+function drawChromeCylinder(ctx, P, pBase, pTip, barrelFrac, radius) {
+  const mx = pBase.x + (pTip.x - pBase.x) * barrelFrac;
+  const my = pBase.y + (pTip.y - pBase.y) * barrelFrac;
+  const r = Math.max(1.8, radius * P.zoom);
+
+  // Dark cylinder barrel shadow + body
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = '#0f172a'; ctx.lineWidth = r * 2.25;
+  ctx.beginPath(); ctx.moveTo(pBase.x, pBase.y); ctx.lineTo(mx, my); ctx.stroke();
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = r * 1.75;
+  ctx.beginPath(); ctx.moveTo(pBase.x, pBase.y); ctx.lineTo(mx, my); ctx.stroke();
+  // Barrel metallic highlight ridge
+  ctx.strokeStyle = 'rgba(203, 213, 225, 0.45)'; ctx.lineWidth = Math.max(0.8, r * 0.45);
+  ctx.beginPath(); ctx.moveTo(pBase.x - 1, pBase.y - 1); ctx.lineTo(mx - 1, my - 1); ctx.stroke();
+
+  // Chrome piston rod with crisp specular reflection
+  ctx.strokeStyle = '#64748b'; ctx.lineWidth = r * 1.15;
+  ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(pTip.x, pTip.y); ctx.stroke();
+  ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = Math.max(1.0, r * 0.58);
+  ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(pTip.x, pTip.y); ctx.stroke();
+
+  // Gland seal collar + dark grease band
+  ctx.fillStyle = '#1e293b';
+  ctx.beginPath(); ctx.arc(mx, my, r * 1.25, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1; ctx.stroke();
+
+  // Machined clevis pivot pins at both ends
+  drawPivotPin(ctx, pBase, Math.max(1.8, r * 0.85));
+  drawPivotPin(ctx, pTip, Math.max(1.6, r * 0.78));
+}
+
+function drawHeavyOffroadWheel(ctx, P, wx, wy, wz, radius, yaw, spinPhase, rimColor = '#eab308', withFender = false) {
+  const c = P(wx, wy, wz + radius);
+  const gnd = P(wx, wy, wz);
+  const r = radius * ISO_Z * P.zoom;
+  const rx = r * 0.76;
+  const ry = r * 1.02;
+
+  // Ground ambient occlusion contact shadow under tire
+  ctx.fillStyle = 'rgba(10, 8, 6, 0.42)';
+  ctx.beginPath(); ctx.ellipse(gnd.x + 2 * P.zoom, gnd.y + 1 * P.zoom, rx * 1.15, rx * 0.48, 0, 0, Math.PI * 2); ctx.fill();
+
+  ctx.save();
+  ctx.translate(c.x, c.y);
+  const tilt = Math.sin(yaw) * 0.2;
+  ctx.rotate(tilt);
+
+  // Tire width / 3D rubber drum thickness
+  const thickX = 5.5 * P.zoom;
+  ctx.fillStyle = '#12161c';
+  ctx.beginPath(); ctx.ellipse(thickX, 1.8 * P.zoom, rx * 1.03, ry * 1.02, 0, 0, Math.PI * 2); ctx.fill();
+
+  // Sculpted chunky L3/L5 off-road rubber tread lugs around perimeter!
+  const lugCount = 14;
+  for (let i = 0; i < lugCount; i++) {
+    const a = spinPhase + (i * Math.PI * 2) / lugCount;
+    const lx = Math.cos(a) * rx * 1.02;
+    const ly = Math.sin(a) * ry * 1.02;
+    ctx.save();
+    ctx.translate(lx, ly);
+    ctx.rotate(a);
+    ctx.fillStyle = i % 2 === 0 ? '#1b2028' : '#2a303a';
+    ctx.fillRect(-2.6 * P.zoom, -2.4 * P.zoom, 5.2 * P.zoom, 4.8 * P.zoom);
+    // Mud/clay dust on outer lug tip
+    ctx.fillStyle = 'rgba(138, 102, 66, 0.45)';
+    ctx.fillRect(0.6 * P.zoom, -1.8 * P.zoom, 2.0 * P.zoom, 3.6 * P.zoom);
+    ctx.restore();
+  }
+
+  // Main rubber sidewall with 3D radial contour gradient
+  const swGrad = ctx.createRadialGradient(-rx * 0.22, -ry * 0.22, rx * 0.15, 0, 0, ry);
+  swGrad.addColorStop(0, '#3b424d');
+  swGrad.addColorStop(0.55, '#222831');
+  swGrad.addColorStop(0.86, '#151920');
+  swGrad.addColorStop(1, '#3d3126'); // mud-dusted tread edge
+  ctx.fillStyle = swGrad;
+  ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#0b0e13'; ctx.lineWidth = Math.max(1.2, 1.6 * P.zoom); ctx.stroke();
+
+  // Subtle sidewall reinforcement ring
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+  ctx.lineWidth = Math.max(1, 1.5 * P.zoom);
+  ctx.beginPath(); ctx.ellipse(0, 0, rx * 0.78, ry * 0.78, 0, 0, Math.PI * 2); ctx.stroke();
+
+  // Recessed heavy steel wheel rim with bevel shadow
+  ctx.fillStyle = '#0f172a';
+  ctx.beginPath(); ctx.ellipse(0, 0, rx * 0.58, ry * 0.58, 0, 0, Math.PI * 2); ctx.fill();
+  const rimGrad = ctx.createLinearGradient(-rx * 0.5, -ry * 0.5, rx * 0.5, ry * 0.5);
+  rimGrad.addColorStop(0, rimColor === '#eab308' ? '#fde047' : '#f1f5f9');
+  rimGrad.addColorStop(0.55, rimColor);
+  rimGrad.addColorStop(1, rimColor === '#eab308' ? '#a16207' : '#64748b');
+  ctx.fillStyle = rimGrad;
+  ctx.beginPath(); ctx.ellipse(0, 0, rx * 0.52, ry * 0.52, 0, 0, Math.PI * 2); ctx.fill();
+
+  // Planetary final-drive hub cap & 8 machined lug bolts
+  ctx.fillStyle = '#1e293b';
+  ctx.beginPath(); ctx.ellipse(0, 0, rx * 0.25, ry * 0.25, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.fillStyle = '#e2e8f0';
+  for (let i = 0; i < 8; i++) {
+    const a = spinPhase + (i * Math.PI * 2) / 8;
+    ctx.beginPath();
+    ctx.arc(Math.cos(a) * rx * 0.38, Math.sin(a) * ry * 0.38, Math.max(0.9, 1.3 * P.zoom), 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+
+  // Optional heavy curved steel fender/mudguard with mud patina
+  if (withFender) {
+    ctx.save();
+    ctx.strokeStyle = '#181f29';
+    ctx.lineWidth = Math.max(3.2, 5.0 * P.zoom);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, ry * 1.16, Math.PI * 1.12, Math.PI * 1.88);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(138, 102, 66, 0.55)';
+    ctx.lineWidth = Math.max(1.2, 2.0 * P.zoom);
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, ry * 1.12, Math.PI * 1.15, Math.PI * 1.85);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+/* ============================================================================
+   HERO MACHINE #1 (UPGRADED v2.1): SANY SR 250R ROTARY DRILLING RIG
+   ============================================================================ */
+drawDrillingRig = function(ctx, P) {
+  const rig = state.rig;
+  const cx = rig.wx, cy = rig.wy;
+  const ca = rig.angle;
+  const ua = rig.angle + rig.slew;
+  const nx = -Math.sin(ca), ny = Math.cos(ca);
+  const fx = Math.cos(ca), fy = Math.sin(ca);
+  const ufx = Math.cos(ua), ufy = Math.sin(ua);
+  const unx = -Math.sin(ua), uny = Math.cos(ua);
+
+  // 1. Multi-layered Grounded Contact Shadow & Ambient Occlusion
+  const sh = P(cx + 0.45, cy + 0.45, 0);
+  const sh2 = P(cx + 0.15, cy + 0.15, 0);
+  ctx.save();
+  ctx.fillStyle = 'rgba(12, 10, 8, 0.24)';
+  ctx.beginPath(); ctx.ellipse(sh.x, sh.y, 82 * P.zoom, 39 * P.zoom, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = 'rgba(8, 6, 4, 0.36)';
+  ctx.beginPath(); ctx.ellipse(sh2.x, sh2.y, 60 * P.zoom, 28 * P.zoom, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+
+  // 2. HEAVY CRAWLER UNDERCARRIAGE (Sculpted Grouser Pads, Rock Guards, Sprocket, Idler, Rollers)
+  const trackOrder = [
+    { side: -1, y: P(cx - nx * 0.94, cy - ny * 0.94).y },
+    { side:  1, y: P(cx + nx * 0.94, cy + ny * 0.94).y }
+  ].sort((a, b) => a.y - b.y);
+
+  for (const tr of trackOrder) {
+    const tx = cx + nx * 0.94 * tr.side;
+    const ty = cy + ny * 0.94 * tr.side;
+    // Heavy cast-steel side frame with bolted rock guard & mud splatter
+    drawTexturedIsoBox(ctx, P, tx, ty, 0.14, 3.22, 0.58, 0.64, ca, {
+      cTop: '#334155', cSideA: '#1e293b', cSideB: '#111827', tex: 'steel', mud: true
+    });
+    // Bolted steel rock-guard plate along lower track frame
+    drawTexturedIsoBox(ctx, P, tx, ty, 0.18, 2.25, 0.62, 0.24, ca, {
+      cTop: '#475569', cSideA: '#273240', cSideB: '#151c26', tex: 'steel', mud: true
+    });
+
+    // Individual sculpted grouser track pads along top & front/rear wrap
+    for (let i = -6; i <= 6; i++) {
+      const shift = (i + (rig.trackPhase % 1)) * 0.245;
+      if (Math.abs(shift) > 1.54) continue;
+      const p1 = P(tx + fx * shift - nx * 0.26, ty + fy * shift - ny * 0.26, 0.80);
+      const p2 = P(tx + fx * shift + nx * 0.26, ty + fy * shift + ny * 0.26, 0.80);
+      // Dark pad trough + bright bevelled grouser bar + mud dust
+      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = Math.max(2.2, 3.2 * P.zoom);
+      ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+      ctx.strokeStyle = '#64748b'; ctx.lineWidth = Math.max(1.0, 1.5 * P.zoom);
+      ctx.beginPath(); ctx.moveTo(p1.x, p1.y - 0.8); ctx.lineTo(p2.x, p2.y - 0.8); ctx.stroke();
+    }
+
+    // Rear Toothed Drive Sprocket with Planetary Final-Drive Hub
+    const spRear = P(tx - fx * 1.38, ty - fy * 1.38, 0.40);
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath(); ctx.arc(spRear.x, spRear.y, 10.5 * P.zoom, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#475569'; ctx.lineWidth = Math.max(1.5, 2.2 * P.zoom);
+    for (let t = 0; t < 10; t++) {
+      const ta = rig.trackPhase * 1.6 + (t * Math.PI * 2) / 10;
+      ctx.beginPath();
+      ctx.moveTo(spRear.x + Math.cos(ta) * 7 * P.zoom, spRear.y + Math.sin(ta) * 7 * P.zoom);
+      ctx.lineTo(spRear.x + Math.cos(ta) * 11 * P.zoom, spRear.y + Math.sin(ta) * 11 * P.zoom);
+      ctx.stroke();
+    }
+    ctx.fillStyle = '#334155';
+    ctx.beginPath(); ctx.arc(spRear.x, spRear.y, 6.2 * P.zoom, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#94a3b8';
+    ctx.beginPath(); ctx.arc(spRear.x, spRear.y, 2.5 * P.zoom, 0, Math.PI * 2); ctx.fill();
+
+    // Front Tension Idler Wheel
+    const spFront = P(tx + fx * 1.38, ty + fy * 1.38, 0.40);
+    ctx.fillStyle = '#111827';
+    ctx.beginPath(); ctx.arc(spFront.x, spFront.y, 9.8 * P.zoom, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#475569';
+    ctx.beginPath(); ctx.arc(spFront.x, spFront.y, 5.5 * P.zoom, 0, Math.PI * 2); ctx.fill();
+
+    // 6 Lower Track Rollers + 2 Upper Carrier Rollers
+    for (let r = -0.95; r <= 0.96; r += 0.38) {
+      const rp = P(tx + fx * r, ty + fy * r, 0.21);
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath(); ctx.arc(rp.x, rp.y, 4.0 * P.zoom, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#64748b';
+      ctx.beginPath(); ctx.arc(rp.x, rp.y, 2.0 * P.zoom, 0, Math.PI * 2); ctx.fill();
+    }
+    for (const ur of [-0.55, 0.55]) {
+      const up = P(tx + fx * ur, ty + fy * ur, 0.66);
+      ctx.fillStyle = '#475569';
+      ctx.beginPath(); ctx.arc(up.x, up.y, 3.0 * P.zoom, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  // Heavy H-Carbody & Machined Toothed Slewing Ring Gear
+  drawTexturedIsoBox(ctx, P, cx, cy, 0.36, 1.62, 1.42, 0.48, ca, {
+    cTop: '#334155', cSideA: '#1e293b', cSideB: '#0f172a', tex: 'steel', mud: true
+  });
+  const sr = P(cx, cy, 0.92);
+  ctx.fillStyle = '#1e293b';
+  ctx.beginPath(); ctx.ellipse(sr.x, sr.y, 25 * P.zoom, 12.5 * P.zoom, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = Math.max(1.2, 1.8 * P.zoom);
+  ctx.setLineDash([3 * P.zoom, 2.5 * P.zoom]);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // 3. UPPER SUPERSTRUCTURE (Weathered SANY Yellow Hood, Louvers, Catwalk, Handrails, Counterweight)
+  // Heavy Cast Rear Counterweight with Hazard Stripes & Lifting Eyes
+  const cwX = cx - ufx * 1.42, cwY = cy - ufy * 1.42;
+  drawTexturedIsoBox(ctx, P, cwX, cwY, 0.98, 0.76, 1.76, 1.08, ua, {
+    cTop: '#d97706', cSideA: '#b45309', cSideB: '#78350f', tex: 'yellow'
+  });
+  // Hazard stripe band across counterweight
+  drawTexturedIsoBox(ctx, P, cwX - ufx * 0.06, cwY - ufy * 0.06, 1.14, 0.68, 1.80, 0.30, ua, {
+    cTop: '#f0b400', cSideA: '#eab308', cSideB: '#ca8a04', tex: 'hazard', texAlpha: 0.92
+  });
+  // Bolted steel lifting eyes on top of counterweight
+  for (const s of [-0.55, 0.55]) {
+    const eye = P(cwX + unx * s, cwY + uny * s, 2.12);
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = Math.max(1.5, 2.2 * P.zoom);
+    ctx.beginPath(); ctx.arc(eye.x, eye.y, 3.2 * P.zoom, 0, Math.PI * 2); ctx.stroke();
+  }
+
+  // Main Angled Engine House Body (Weathered Yellow Steel + Cooling Louvers)
+  drawTexturedIsoBox(ctx, P, cx - ufx * 0.25, cy - ufy * 0.25, 0.96, 2.18, 1.62, 1.18, ua, {
+    cTop: '#f5b800', cSideA: '#d98a00', cSideB: '#a86200', tex: 'yellow', texAlpha: 0.5, louvers: true
+  });
+  // Anti-slip Dark Perforated Top Engine Catwalk & Louvered Radiator Deck
+  drawTexturedIsoBox(ctx, P, cx - ufx * 0.45, cy - ufy * 0.45, 2.14, 1.32, 1.18, 0.16, ua, {
+    cTop: '#334155', cSideA: '#1e293b', cSideB: '#0f172a', tex: 'steel', texAlpha: 0.65
+  });
+
+  // Top Deck Yellow Safety Handrails & Stanchions
+  ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = Math.max(1.3, 1.8 * P.zoom);
+  const railPts = [
+    P(cx - ufx * 1.15 - unx * 0.72, cy - ufy * 1.15 - uny * 0.72, 2.58),
+    P(cx + ufx * 0.35 - unx * 0.72, cy + ufy * 0.35 - uny * 0.72, 2.58)
+  ];
+  const railBase = [
+    P(cx - ufx * 1.15 - unx * 0.72, cy - ufy * 1.15 - uny * 0.72, 2.14),
+    P(cx - ufx * 0.40 - unx * 0.72, cy - ufy * 0.40 - uny * 0.72, 2.14),
+    P(cx + ufx * 0.35 - unx * 0.72, cy + ufy * 0.35 - uny * 0.72, 2.14)
+  ];
+  ctx.beginPath(); ctx.moveTo(railPts[0].x, railPts[0].y); ctx.lineTo(railPts[1].x, railPts[1].y); ctx.stroke();
+  for (let i = 0; i < railBase.length; i++) {
+    const t = i / 2;
+    const tx = railPts[0].x + (railPts[1].x - railPts[0].x) * t;
+    const ty = railPts[0].y + (railPts[1].y - railPts[0].y) * t;
+    ctx.beginPath(); ctx.moveTo(railBase[i].x, railBase[i].y); ctx.lineTo(tx, ty); ctx.stroke();
+  }
+
+  // Air Cleaner Canister & Exhaust Muffler with Perforated Chrome Heat Shield
+  drawTexturedIsoBox(ctx, P, cx - ufx * 0.92 + unx * 0.32, cy - ufy * 0.92 + uny * 0.32, 2.26, 0.45, 0.34, 0.34, ua, {
+    cTop: '#1e293b', cSideA: '#111827', cSideB: '#0b0f17', tex: 'steel'
+  });
+  const exB = P(cx - ufx * 1.05 - unx * 0.45, cy - ufy * 1.05 - uny * 0.45, 2.14);
+  const exM = P(cx - ufx * 1.05 - unx * 0.45, cy - ufy * 1.05 - uny * 0.45, 2.75);
+  const exT = P(cx - ufx * 1.05 - unx * 0.45, cy - ufy * 1.05 - uny * 0.45, 3.16);
+  ctx.strokeStyle = '#1f2937'; ctx.lineWidth = Math.max(3.2, 5.2 * P.zoom); ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(exB.x, exB.y); ctx.lineTo(exT.x, exT.y); ctx.stroke();
+  // Silver perforated muffler heat shield sleeve
+  ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = Math.max(4.4, 6.8 * P.zoom);
+  ctx.beginPath(); ctx.moveTo(exB.x, exB.y - 2); ctx.lineTo(exM.x, exM.y); ctx.stroke();
+
+  // Crisp SANY SR 250R Side Branding Plate
+  const badgePos = P(cx - ufx * 0.72 + unx * 0.85, cy - ufy * 0.72 + uny * 0.85, 1.58);
+  ctx.save();
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+  ctx.fillRect(badgePos.x - 24 * P.zoom, badgePos.y - 7 * P.zoom, 48 * P.zoom, 12 * P.zoom);
+  ctx.fillStyle = '#fbbf24';
+  ctx.font = `900 ${Math.max(7.5, 8.8 * P.zoom)}px sans-serif`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('SR 250R', badgePos.x, badgePos.y - 1 * P.zoom);
+  ctx.restore();
+
+  // 4. DETAILED ROPS/FOPS OPERATOR CAB (Multi-pane Glass, Operator Silhouette, Wiper, Work Lamps)
+  const cabX = cx + ufx * 0.62 + unx * 0.56;
+  const cabY = cy + ufy * 0.62 + uny * 0.56;
+  drawTexturedIsoBox(ctx, P, cabX, cabY, 0.96, 1.22, 0.92, 1.56, ua, {
+    cTop: '#f5b800', cSideA: '#1e293b', cSideB: '#0f172a', tex: 'steel'
+  });
+  // ROPS/FOPS Protective Roof Guard Bars
+  const rf1 = P(cabX + ufx * 0.55 - unx * 0.42, cabY + ufy * 0.55 - uny * 0.42, 2.58);
+  const rf2 = P(cabX + ufx * 0.55 + unx * 0.42, cabY + ufy * 0.55 + uny * 0.42, 2.58);
+  const rf3 = P(cabX - ufx * 0.45 + unx * 0.42, cabY - ufy * 0.45 + uny * 0.42, 2.58);
+  const rf4 = P(cabX - ufx * 0.45 - unx * 0.42, cabY - ufy * 0.45 - uny * 0.42, 2.58);
+  drawPoly(ctx, [rf1, rf2, rf3, rf4], null, '#334155', Math.max(1.5, 2.0 * P.zoom));
+
+  // Front Multi-pane Tinted Glass with Interior Operator Silhouette, Reflection & Wiper
+  const g1 = P(cabX + ufx * 0.62 - unx * 0.38, cabY + ufy * 0.62 - uny * 0.38, 2.38);
+  const g2 = P(cabX + ufx * 0.62 + unx * 0.38, cabY + ufy * 0.62 + uny * 0.38, 2.38);
+  const g3 = P(cabX + ufx * 0.62 + unx * 0.38, cabY + ufy * 0.62 + uny * 0.38, 1.32);
+  const g4 = P(cabX + ufx * 0.62 - unx * 0.38, cabY + ufy * 0.62 - uny * 0.38, 1.32);
+  const glassGrad = ctx.createLinearGradient(g1.x, g1.y, g3.x, g3.y);
+  glassGrad.addColorStop(0, '#93c5fd');
+  glassGrad.addColorStop(0.5, '#3b82f6');
+  glassGrad.addColorStop(1, '#1e3a5f');
+  drawPoly(ctx, [g1, g2, g3, g4], glassGrad, '#0f172a', 1.2);
+
+  // Subtle operator silhouette inside cab (dark shoulder + yellow hard hat)
+  const opX = (g1.x + g2.x + g3.x + g4.x) * 0.25;
+  const opY = (g1.y + g2.y + g3.y + g4.y) * 0.25 + 2 * P.zoom;
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
+  ctx.beginPath(); ctx.ellipse(opX, opY + 4 * P.zoom, 4.5 * P.zoom, 5 * P.zoom, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = 'rgba(250, 204, 21, 0.72)';
+  ctx.beginPath(); ctx.arc(opX, opY - 2 * P.zoom, 2.6 * P.zoom, Math.PI, 0); ctx.fill();
+
+  // Glass reflection streaks & windshield wiper
+  ctx.strokeStyle = 'rgba(255,255,255,0.52)'; ctx.lineWidth = Math.max(1.2, 1.8 * P.zoom);
+  ctx.beginPath(); ctx.moveTo((g1.x + g2.x) * 0.45, g1.y + 3); ctx.lineTo(g4.x + 5, g4.y - 3); ctx.stroke();
+  ctx.strokeStyle = '#0f172a'; ctx.lineWidth = Math.max(1.1, 1.5 * P.zoom);
+  ctx.beginPath(); ctx.moveTo((g3.x + g4.x) * 0.5, (g3.y + g4.y) * 0.5); ctx.lineTo((g1.x + g2.x) * 0.55, (g1.y + g2.y) * 0.5 + 4); ctx.stroke();
+
+  // Vertical Entry Grab Handle & Side Mirror
+  const mh1 = P(cabX + ufx * 0.55 + unx * 0.52, cabY + ufy * 0.55 + uny * 0.52, 2.15);
+  const mh2 = P(cabX + ufx * 0.55 + unx * 0.52, cabY + ufy * 0.55 + uny * 0.52, 1.45);
+  ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = Math.max(1.3, 1.8 * P.zoom);
+  ctx.beginPath(); ctx.moveTo(mh1.x, mh1.y); ctx.lineTo(mh2.x, mh2.y); ctx.stroke();
+
+  // Roof Amber Strobe Beacon + Twin LED Work Lamps with Warm Glow
+  const strobe = P(cabX, cabY, 2.68);
+  const pulse = 0.65 + 0.35 * Math.sin(state.time * 8);
+  ctx.fillStyle = `rgba(251, 191, 36, ${pulse * 0.32})`;
+  ctx.beginPath(); ctx.arc(strobe.x, strobe.y, 9 * P.zoom, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = `rgba(251, 191, 36, ${pulse})`;
+  ctx.beginPath(); ctx.arc(strobe.x, strobe.y, 4.0 * P.zoom, 0, Math.PI * 2); ctx.fill();
+
+  for (const s of [-0.26, 0.26]) {
+    const lp = P(cabX + ufx * 0.64 + unx * s, cabY + ufy * 0.64 + uny * s, 2.46);
+    ctx.fillStyle = 'rgba(254, 240, 138, 0.35)';
+    ctx.beginPath(); ctx.arc(lp.x, lp.y, 5.5 * P.zoom, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fef9c3';
+    ctx.beginPath(); ctx.arc(lp.x, lp.y, 2.2 * P.zoom, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // 5. HEAVY BOX-SECTION PARALLELOGRAM BOOM, CHROME LUFFING CYLINDERS & BRAIDED HOSES
+  const kp = getKellyWorldPos();
+  const boomBase = P(cx + ufx * 0.45, cy + ufy * 0.45, 1.88);
+  const mastMid  = P(kp.wx, kp.wy, 3.65);
+  const mastLow  = P(kp.wx, kp.wy, 1.65);
+  const lowBase  = P(cx + ufx * 0.65, cy + ufy * 0.65, 1.25);
+
+  // Heavy box-section parallelogram arm with dark edge & yellow highlight
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = '#78350f'; ctx.lineWidth = Math.max(5.5, 8.6 * P.zoom);
+  ctx.beginPath(); ctx.moveTo(boomBase.x, boomBase.y); ctx.lineTo(mastMid.x, mastMid.y); ctx.stroke();
+  ctx.strokeStyle = '#f5b800'; ctx.lineWidth = Math.max(3.6, 5.6 * P.zoom);
+  ctx.beginPath(); ctx.moveTo(boomBase.x, boomBase.y - 1); ctx.lineTo(mastMid.x, mastMid.y - 1); ctx.stroke();
+  drawPivotPin(ctx, boomBase, Math.max(2.2, 3.0 * P.zoom));
+  drawPivotPin(ctx, mastMid, Math.max(2.2, 3.0 * P.zoom));
+
+  // Lower stabilizer link
+  ctx.strokeStyle = '#92400e'; ctx.lineWidth = Math.max(3.2, 5.2 * P.zoom);
+  ctx.beginPath(); ctx.moveTo(lowBase.x, lowBase.y); ctx.lineTo(mastLow.x, mastLow.y); ctx.stroke();
+  drawPivotPin(ctx, lowBase, Math.max(1.8, 2.4 * P.zoom));
+
+  // Twin Realistic Chrome Hydraulic Luffing Cylinders
+  for (const s of [-0.30, 0.30]) {
+    const cBase = P(cx + ufx * 0.28 + unx * s, cy + ufy * 0.28 + uny * s, 1.38);
+    const cTop  = P(kp.wx + unx * s * 0.42, kp.wy + uny * s * 0.42, 4.45);
+    drawChromeCylinder(ctx, P, cBase, cTop, 0.56, 2.8);
+  }
+
+  // Twin Looped Braided Black Hydraulic Hoses
+  const hoseS = P(cx + ufx * 0.32, cy + ufy * 0.32, 2.15);
+  const hoseE = P(kp.wx, kp.wy, 2.95);
+  for (const drop of [15, 21]) {
+    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = Math.max(1.5, 2.2 * P.zoom);
+    ctx.beginPath();
+    ctx.moveTo(hoseS.x, hoseS.y);
+    ctx.quadraticCurveTo((hoseS.x + hoseE.x) * 0.5, Math.max(hoseS.y, hoseE.y) + drop * P.zoom, hoseE.x, hoseE.y);
+    ctx.stroke();
+  }
+
+  // 6. TALL LATTICE MAST, WINCH DRUMS, CROWN SHEAVES & TAUT WIRE ROPES
+  const mastH = 8.9;
+  const mBotL = P(kp.wx - unx * 0.30, kp.wy - uny * 0.30, 0.35);
+  const mBotR = P(kp.wx + unx * 0.30, kp.wy + uny * 0.30, 0.35);
+  const mTopL = P(kp.wx - unx * 0.30, kp.wy - uny * 0.30, mastH);
+  const mTopR = P(kp.wx + unx * 0.30, kp.wy + uny * 0.30, mastH);
+
+  // Dark brushed-steel inner guide rail backing
+  drawPoly(ctx, [mBotL, mBotR, mTopR, mTopL], 'rgba(18, 24, 34, 0.38)');
+  // Diagonal X-bracing structural truss
+  ctx.strokeStyle = '#ca8a04'; ctx.lineWidth = Math.max(1.3, 1.9 * P.zoom);
+  const segs = 10;
+  for (let i = 0; i < segs; i++) {
+    const t0 = i / segs, t1 = (i + 1) / segs;
+    const lx0 = mBotL.x + (mTopL.x - mBotL.x) * t0, ly0 = mBotL.y + (mTopL.y - mBotL.y) * t0;
+    const rx0 = mBotR.x + (mTopR.x - mBotR.x) * t0, ry0 = mBotR.y + (mTopR.y - mBotR.y) * t0;
+    const lx1 = mBotL.x + (mTopL.x - mBotL.x) * t1, ly1 = mBotL.y + (mTopL.y - mBotL.y) * t1;
+    const rx1 = mBotR.x + (mTopR.x - mBotR.x) * t1, ry1 = mBotR.y + (mTopR.y - mBotR.y) * t1;
+    ctx.beginPath();
+    ctx.moveTo(lx0, ly0); ctx.lineTo(rx1, ry1);
+    ctx.moveTo(rx0, ry0); ctx.lineTo(lx1, ly1);
+    ctx.moveTo(lx1, ly1); ctx.lineTo(rx1, ry1);
+    ctx.stroke();
+  }
+  // Heavy box-section vertical steel chords + inner dark steel guide rails
+  ctx.strokeStyle = '#1e293b'; ctx.lineWidth = Math.max(3.6, 5.2 * P.zoom);
+  ctx.beginPath();
+  ctx.moveTo(mBotL.x, mBotL.y); ctx.lineTo(mTopL.x, mTopL.y);
+  ctx.moveTo(mBotR.x, mBotR.y); ctx.lineTo(mTopR.x, mTopR.y);
+  ctx.stroke();
+  ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = Math.max(2.2, 3.2 * P.zoom);
+  ctx.beginPath();
+  ctx.moveTo(mBotL.x, mBotL.y); ctx.lineTo(mTopL.x, mTopL.y);
+  ctx.moveTo(mBotR.x, mBotR.y); ctx.lineTo(mTopR.x, mTopR.y);
+  ctx.stroke();
+
+  // Rear Winch Drum with Coiled Steel Cable
+  drawTexturedIsoBox(ctx, P, cx - ufx * 0.72, cy - ufy * 0.72, 2.22, 0.52, 0.85, 0.42, ua, {
+    cTop: '#334155', cSideA: '#1e293b', cSideB: '#0f172a', tex: 'steel'
+  });
+
+  // Yellow Crown Sheave Head with Dual Grooved Pulleys
+  drawTexturedIsoBox(ctx, P, kp.wx, kp.wy, mastH, 0.78, 0.78, 0.68, ua, {
+    cTop: '#fbbf24', cSideA: '#d97706', cSideB: '#92400e', tex: 'yellow'
+  });
+  const sheaveP = P(kp.wx, kp.wy, mastH + 0.44);
+  ctx.fillStyle = '#0f172a';
+  ctx.beginPath(); ctx.arc(sheaveP.x, sheaveP.y, 7.8 * P.zoom, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = Math.max(1.4, 2.0 * P.zoom); ctx.stroke();
+  drawPivotPin(ctx, sheaveP, Math.max(1.8, 2.4 * P.zoom));
+
+  // Taut Multi-Strand Steel Winch Cables
+  const winchDeck = P(cx - ufx * 0.72, cy - ufy * 0.72, 2.45);
+  ctx.strokeStyle = '#111827'; ctx.lineWidth = Math.max(1.4, 1.9 * P.zoom);
+  ctx.beginPath();
+  ctx.moveTo(winchDeck.x - 2, winchDeck.y); ctx.lineTo(sheaveP.x - 3, sheaveP.y);
+  ctx.moveTo(winchDeck.x + 4, winchDeck.y); ctx.lineTo(sheaveP.x + 3, sheaveP.y);
+  ctx.stroke();
+
+  // 7. KELLY BAR, ULTRA-DETAILED ROTARY DRIVE HEAD, CASING OSCILLATOR & ACTIVE TOOL
+  const kellyTopZ = Math.max(3.4, mastH - Math.min(rig.kellyY, 6.0) * 0.85);
+  const kellyBotZ = Math.max(0.05, 1.65 - rig.kellyY * 1.4);
+
+  if (rig.stage === 'cage') {
+    const cageTopZ = 6.2 - rig.cageLowering * 5.6;
+    const cageBotZ = Math.max(0.02, cageTopZ - 4.2);
+    const cTop = P(kp.wx, kp.wy, cageTopZ), cBot = P(kp.wx, kp.wy, cageBotZ);
+    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(sheaveP.x, sheaveP.y); ctx.lineTo(cTop.x, cTop.y); ctx.stroke();
+    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = Math.max(1.6, 2.2 * P.zoom);
+    for (const dx of [-8, -3, 3, 8]) {
+      ctx.beginPath(); ctx.moveTo(cTop.x + dx * P.zoom, cTop.y); ctx.lineTo(cBot.x + dx * P.zoom, cBot.y); ctx.stroke();
+    }
+    for (let k = 0; k <= 6; k++) {
+      const y = cTop.y + (cBot.y - cTop.y) * (k / 6);
+      ctx.strokeStyle = (k === 1 || k === 4) ? '#facc15' : '#cbd5e1';
+      ctx.lineWidth = (k === 1 || k === 4) ? 2.6 : 1.2;
+      ctx.beginPath(); ctx.ellipse(cTop.x, y, 9.5 * P.zoom, 4 * P.zoom, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+  } else if (rig.stage === 'pour') {
+    const funnelZ = rig.tremieDepth > 0.5 ? 1.55 : 4.2;
+    const fPos = P(kp.wx, kp.wy, funnelZ);
+    const holeP = P(kp.wx, kp.wy, 0.05);
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = Math.max(3.8, 5.4 * P.zoom);
+    ctx.beginPath(); ctx.moveTo(fPos.x, fPos.y); ctx.lineTo(holeP.x, holeP.y); ctx.stroke();
+    ctx.fillStyle = '#f97316';
+    ctx.beginPath();
+    ctx.moveTo(fPos.x - 13 * P.zoom, fPos.y - 12 * P.zoom);
+    ctx.lineTo(fPos.x + 13 * P.zoom, fPos.y - 12 * P.zoom);
+    ctx.lineTo(fPos.x + 4 * P.zoom, fPos.y + 2);
+    ctx.lineTo(fPos.x - 4 * P.zoom, fPos.y + 2);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.3; ctx.stroke();
+  } else {
+    // Telescopic Kelly Bar with Machined Locking Lugs & Metallic Grease Bands
+    const kTop = P(kp.wx, kp.wy, kellyTopZ);
+    const kBot = P(kp.wx, kp.wy, kellyBotZ);
+    ctx.strokeStyle = '#1e293b'; ctx.lineWidth = Math.max(5.0, 7.6 * P.zoom);
+    ctx.beginPath(); ctx.moveTo(kTop.x, kTop.y); ctx.lineTo(kBot.x, kBot.y); ctx.stroke();
+    // Bright chrome highlight edge along Kelly bar
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = Math.max(1.5, 2.4 * P.zoom);
+    ctx.beginPath(); ctx.moveTo(kTop.x - 1.6, kTop.y); ctx.lineTo(kBot.x - 1.6, kBot.y); ctx.stroke();
+    // Machined locking ribs & dark grease collars
+    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = Math.max(2.0, 3.0 * P.zoom);
+    for (let rk = 0.2; rk <= 0.8; rk += 0.2) {
+      const ry = kTop.y + (kBot.y - kTop.y) * rk;
+      ctx.beginPath(); ctx.moveTo(kTop.x - 4.5 * P.zoom, ry); ctx.lineTo(kTop.x + 4.5 * P.zoom, ry); ctx.stroke();
+    }
+
+    // Ultra-detailed Rotary Drive Head (Gearbox + Cooling Fins + Twin Motors + Guide Shoes)
+    const rotZ = Math.max(1.8, Math.min(3.5, 3.1 - Math.min(rig.kellyY, 1.3)));
+    drawTexturedIsoBox(ctx, P, kp.wx, kp.wy, rotZ, 0.98, 1.02, 0.88, ua, {
+      cTop: '#fbbf24', cSideA: '#334155', cSideB: '#1e293b', tex: 'steel', louvers: true
+    });
+    // Twin vertical hydraulic drive motors with top manifold caps
+    drawTexturedIsoBox(ctx, P, kp.wx - unx * 0.44, kp.wy - uny * 0.44, rotZ + 0.48, 0.36, 0.36, 0.68, ua, {
+      cTop: '#64748b', cSideA: '#1e293b', cSideB: '#0f172a', tex: 'steel'
+    });
+    drawTexturedIsoBox(ctx, P, kp.wx + unx * 0.44, kp.wy + uny * 0.44, rotZ + 0.48, 0.36, 0.36, 0.68, ua, {
+      cTop: '#64748b', cSideA: '#1e293b', cSideB: '#0f172a', tex: 'steel'
+    });
+    // Shock springs & mast guide collar
+    drawTexturedIsoBox(ctx, P, kp.wx, kp.wy, rotZ - 0.16, 0.62, 0.62, 0.18, ua, {
+      cTop: '#f59e0b', cSideA: '#b45309', cSideB: '#78350f', tex: 'yellow'
+    });
+
+    // Ground-level Hydraulic Casing Oscillator / Clamp when casing is installed
+    if (state.activePile && state.activePile.casingSections > 0) {
+      for (const s of [-0.62, 0.62]) {
+        const oscB = P(kp.wx + unx * s, kp.wy + uny * s, 0.05);
+        const oscT = P(kp.wx + unx * s, kp.wy + uny * s, 0.95);
+        drawChromeCylinder(ctx, P, oscB, oscT, 0.6, 1.8);
+      }
+    }
+
+    // Active Drilling Tool at bottom of Kelly Bar
+    if (rig.kellyY < 1.35) {
+      const tb = P(kp.wx, kp.wy, Math.max(0.05, kellyBotZ - 0.88));
+      const tt = P(kp.wx, kp.wy, Math.max(0.55, kellyBotZ));
+      const spin = rig.rotaryAngle;
+      if (rig.tool === 'auger') {
+        ctx.strokeStyle = '#334155'; ctx.lineWidth = Math.max(3.4, 5.0 * P.zoom);
+        ctx.beginPath(); ctx.moveTo(tt.x, tt.y); ctx.lineTo(tb.x, tb.y); ctx.stroke();
+        ctx.strokeStyle = rig.spoilFill > 35 ? '#7c5333' : '#cbd5e1';
+        ctx.lineWidth = Math.max(2.8, 4.2 * P.zoom);
+        for (let i = 0; i < 4; i++) {
+          const y = tt.y + (tb.y - tt.y) * ((i + ((spin * 0.3) % 1)) / 4);
+          ctx.beginPath();
+          ctx.moveTo(tt.x - 11 * P.zoom, y - 3.2 * P.zoom);
+          ctx.lineTo(tt.x + 11 * P.zoom, y + 3.2 * P.zoom);
+          ctx.stroke();
+        }
+      } else if (rig.tool === 'bucket') {
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(tt.x - 10 * P.zoom, tt.y, 20 * P.zoom, Math.max(11, tb.y - tt.y));
+        ctx.strokeStyle = '#f5b800'; ctx.lineWidth = 1.5;
+        ctx.strokeRect(tt.x - 10 * P.zoom, tt.y, 20 * P.zoom, Math.max(11, tb.y - tt.y));
+        ctx.fillStyle = '#fde047';
+        for (let i = -2; i <= 2; i++) {
+          ctx.fillRect(tt.x + (i * 3.8 + Math.sin(spin + i) * 1.4) * P.zoom, tb.y - 2, 2.8 * P.zoom, 4.5 * P.zoom);
+        }
+      } else {
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(tt.x - 10.5 * P.zoom, tt.y, 21 * P.zoom, Math.max(12, tb.y - tt.y));
+        ctx.strokeStyle = '#f97316'; ctx.lineWidth = 1.8;
+        ctx.strokeRect(tt.x - 10.5 * P.zoom, tt.y, 21 * P.zoom, Math.max(12, tb.y - tt.y));
+        ctx.fillStyle = '#fde047';
+        for (let i = -2; i <= 2; i++) {
+          ctx.beginPath(); ctx.arc(tt.x + i * 4.2 * P.zoom, tb.y, 2.4 * P.zoom, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+    }
+  }
+};
+
+/* ============================================================================
+   HERO MACHINE #2 (UPGRADED v2.1): ФРОНТАЛЬНЫЙ ПОГРУЗЧИК (WHEEL LOADER)
+   ============================================================================ */
+drawWheelLoader = function(ctx, P) {
+  const L = state.loader;
+  const cx = L.wx, cy = L.wy, a = L.angle;
+  const fx = Math.cos(a), fy = Math.sin(a);
+  const nx = -Math.sin(a), ny = Math.cos(a);
+
+  // 1. Multi-layer Grounded Contact Shadow & Ambient Occlusion
+  const sh = P(cx + 0.35, cy + 0.35, 0);
+  const sh2 = P(cx + 0.1, cy + 0.1, 0);
+  ctx.fillStyle = 'rgba(12, 10, 8, 0.22)';
+  ctx.beginPath(); ctx.ellipse(sh.x, sh.y, 58 * P.zoom, 27 * P.zoom, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = 'rgba(8, 6, 4, 0.34)';
+  ctx.beginPath(); ctx.ellipse(sh2.x, sh2.y, 42 * P.zoom, 19 * P.zoom, 0, 0, Math.PI * 2); ctx.fill();
+
+  // Compute 4 massive L3/L5 off-road wheel positions
+  const wheels = [
+    { wx: cx - fx * 0.96 - nx * 0.74, wy: cy - fy * 0.96 - ny * 0.74 },
+    { wx: cx + fx * 0.80 - nx * 0.74, wy: cy + fy * 0.80 - ny * 0.74 },
+    { wx: cx - fx * 0.96 + nx * 0.74, wy: cy - fy * 0.96 + ny * 0.74 },
+    { wx: cx + fx * 0.80 + nx * 0.74, wy: cy + fy * 0.80 + ny * 0.74 }
+  ].map(w => ({ ...w, sy: P(w.wx, w.wy, 0).y })).sort((p1, p2) => p1.sy - p2.sy);
+
+  // Draw far-side 2 wheels first
+  drawHeavyOffroadWheel(ctx, P, wheels[0].wx, wheels[0].wy, 0, 0.58, a, L.wheelPhase, '#eab308', false);
+  drawHeavyOffroadWheel(ctx, P, wheels[1].wx, wheels[1].wy, 0, 0.58, a, L.wheelPhase, '#eab308', false);
+
+  // 2. ARTICULATED REAR ENGINE COMPARTMENT (Weathered Yellow Steel + Louvers + Counterweight + Taillights)
+  drawTexturedIsoBox(ctx, P, cx - fx * 0.90, cy - fy * 0.90, 0.58, 1.52, 1.22, 0.98, a, {
+    cTop: '#f5b800', cSideA: '#d98a00', cSideB: '#a86200', tex: 'yellow', texAlpha: 0.52, louvers: true
+  });
+  // Heavy Cast Rear Counterweight Bumper with Red Taillights
+  drawTexturedIsoBox(ctx, P, cx - fx * 1.62, cy - fy * 1.62, 0.54, 0.34, 1.28, 0.66, a, {
+    cTop: '#334155', cSideA: '#1e293b', cSideB: '#0f172a', tex: 'steel', mud: true
+  });
+  for (const s of [-0.46, 0.46]) {
+    const tl = P(cx - fx * 1.79 + nx * s, cy - fy * 1.79 + ny * s, 0.98);
+    ctx.fillStyle = '#ef4444';
+    ctx.beginPath(); ctx.arc(tl.x, tl.y, 2.4 * P.zoom, 0, Math.PI * 2); ctx.fill();
+  }
+  // Vertical Curved Exhaust Stack with Chrome Perforated Heat Shield
+  const exB = P(cx - fx * 1.22 - nx * 0.34, cy - fy * 1.22 - ny * 0.34, 1.56);
+  const exM = P(cx - fx * 1.22 - nx * 0.34, cy - fy * 1.22 - ny * 0.34, 2.15);
+  const exT = P(cx - fx * 1.32 - nx * 0.34, cy - fy * 1.32 - ny * 0.34, 2.48);
+  ctx.strokeStyle = '#1f2937'; ctx.lineWidth = Math.max(2.6, 4.2 * P.zoom); ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(exB.x, exB.y); ctx.lineTo(exM.x, exM.y); ctx.lineTo(exT.x, exT.y); ctx.stroke();
+  ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = Math.max(3.6, 5.4 * P.zoom);
+  ctx.beginPath(); ctx.moveTo(exB.x, exB.y - 1); ctx.lineTo(exM.x, exM.y); ctx.stroke();
+
+  // 3. VISIBLE CENTER ARTICULATION PIVOT HINGE & HYDRAULIC STEERING CYLINDER + FRONT AXLE FRAME
+  const pivTop = P(cx - fx * 0.08, cy - fy * 0.08, 1.12);
+  const pivBot = P(cx - fx * 0.08, cy - fy * 0.08, 0.56);
+  ctx.strokeStyle = '#0f172a'; ctx.lineWidth = Math.max(3.5, 5.0 * P.zoom);
+  ctx.beginPath(); ctx.moveTo(pivBot.x, pivBot.y); ctx.lineTo(pivTop.x, pivTop.y); ctx.stroke();
+  drawPivotPin(ctx, pivTop, Math.max(2.0, 2.6 * P.zoom));
+  // Hydraulic steering cylinder bridging center hinge
+  const stA = P(cx - fx * 0.45 + nx * 0.48, cy - fy * 0.45 + ny * 0.48, 0.72);
+  const stB = P(cx + fx * 0.25 + nx * 0.42, cy + fy * 0.25 + ny * 0.42, 0.72);
+  drawChromeCylinder(ctx, P, stA, stB, 0.55, 1.6);
+
+  // Front Heavy Steel Axle Chassis
+  drawTexturedIsoBox(ctx, P, cx + fx * 0.48, cy + fy * 0.48, 0.54, 1.18, 1.08, 0.72, a, {
+    cTop: '#d98a00', cSideA: '#b45309', cSideB: '#78350f', tex: 'yellow', mud: true
+  });
+
+  // Side Access Ladder & Yellow Handrail between axles
+  const ladTop = P(cx - fx * 0.18 + nx * 0.66, cy - fy * 0.18 + ny * 0.66, 1.25);
+  const ladBot = P(cx - fx * 0.18 + nx * 0.66, cy - fy * 0.18 + ny * 0.66, 0.45);
+  ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = Math.max(1.2, 1.8 * P.zoom);
+  ctx.beginPath();
+  ctx.moveTo(ladTop.x - 3 * P.zoom, ladTop.y); ctx.lineTo(ladBot.x - 3 * P.zoom, ladBot.y);
+  ctx.moveTo(ladTop.x + 3 * P.zoom, ladTop.y); ctx.lineTo(ladBot.x + 3 * P.zoom, ladBot.y);
+  for (let s = 0.25; s <= 0.85; s += 0.3) {
+    const sy = ladTop.y + (ladBot.y - ladTop.y) * s;
+    ctx.moveTo(ladTop.x - 3 * P.zoom, sy); ctx.lineTo(ladTop.x + 3 * P.zoom, sy);
+  }
+  ctx.stroke();
+
+  // 4. DETAILED ROPS OPERATOR CAB (Tinted Multi-pane Glass, Operator Silhouette, Strobe, Headlights, Mirrors)
+  drawTexturedIsoBox(ctx, P, cx - fx * 0.12, cy - fy * 0.12, 1.30, 1.10, 1.06, 1.12, a, {
+    cTop: '#fbbf24', cSideA: '#1e293b', cSideB: '#0f172a', tex: 'steel'
+  });
+  const cg1 = P(cx + fx * 0.44 - nx * 0.44, cy + fy * 0.44 - ny * 0.44, 2.30);
+  const cg2 = P(cx + fx * 0.44 + nx * 0.44, cy + fy * 0.44 + ny * 0.44, 2.30);
+  const cg3 = P(cx + fx * 0.44 + nx * 0.44, cy + fy * 0.44 + ny * 0.44, 1.50);
+  const cg4 = P(cx + fx * 0.44 - nx * 0.44, cy + fy * 0.44 - ny * 0.44, 1.50);
+  const cgGrad = ctx.createLinearGradient(cg1.x, cg1.y, cg3.x, cg3.y);
+  cgGrad.addColorStop(0, '#bae6fd'); cgGrad.addColorStop(0.55, '#38bdf8'); cgGrad.addColorStop(1, '#1e3a5f');
+  drawPoly(ctx, [cg1, cg2, cg3, cg4], cgGrad, '#0f172a', 1.2);
+  // Operator silhouette inside loader cab
+  const loX = (cg1.x + cg2.x + cg3.x + cg4.x) * 0.25;
+  const loY = (cg1.y + cg2.y + cg3.y + cg4.y) * 0.25 + 2 * P.zoom;
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
+  ctx.beginPath(); ctx.ellipse(loX, loY + 3 * P.zoom, 4 * P.zoom, 4.5 * P.zoom, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = 'rgba(250, 204, 21, 0.78)';
+  ctx.beginPath(); ctx.arc(loX, loY - 2 * P.zoom, 2.4 * P.zoom, Math.PI, 0); ctx.fill();
+  // Diagonal glass reflection
+  ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = Math.max(1.2, 1.6 * P.zoom);
+  ctx.beginPath(); ctx.moveTo((cg1.x + cg2.x) * 0.45, cg1.y + 3); ctx.lineTo(cg4.x + 5, cg4.y - 3); ctx.stroke();
+
+  // Roof Amber Strobe Beacon + Twin LED Work Headlights + Side Mirrors
+  const lStrobe = P(cx - fx * 0.16, cy - fy * 0.16, 2.54);
+  const pulse = 0.65 + 0.35 * Math.sin(state.time * 9 + 1.2);
+  ctx.fillStyle = `rgba(245, 158, 11, ${pulse * 0.34})`;
+  ctx.beginPath(); ctx.arc(lStrobe.x, lStrobe.y, 8 * P.zoom, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#f59e0b';
+  ctx.beginPath(); ctx.arc(lStrobe.x, lStrobe.y, 3.6 * P.zoom, 0, Math.PI * 2); ctx.fill();
+  for (const s of [-0.36, 0.36]) {
+    const hl = P(cx + fx * 0.46 + nx * s, cy + fy * 0.46 + ny * s, 2.36);
+    ctx.fillStyle = 'rgba(254, 240, 138, 0.35)';
+    ctx.beginPath(); ctx.arc(hl.x, hl.y, 5 * P.zoom, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fef9c3';
+    ctx.beginPath(); ctx.arc(hl.x, hl.y, 2.0 * P.zoom, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Draw near-side 2 massive L3/L5 wheels WITH mud-splattered steel fenders!
+  drawHeavyOffroadWheel(ctx, P, wheels[2].wx, wheels[2].wy, 0, 0.58, a, L.wheelPhase, '#eab308', true);
+  drawHeavyOffroadWheel(ctx, P, wheels[3].wx, wheels[3].wy, 0, 0.58, a, L.wheelPhase, '#eab308', true);
+
+  // 5. AUTHENTIC Z-BAR LOADER LINKAGE (Lift Arms, Bellcrank, Tilt Link, 3 Chrome Cylinders, Hoses)
+  const boomZ = 0.25 + L.boom * 1.85;
+  const bucketDist = 1.92 + Math.cos(L.boom * 0.9) * 0.25;
+
+  // Central Upper Z-Bar Tilt Cylinder & Bellcrank Lever
+  const tcBase = P(cx + fx * 0.48, cy + fy * 0.48, 1.48);
+  const bellMid = P(cx + fx * (bucketDist * 0.66), cy + fy * (bucketDist * 0.66), boomZ + 0.95);
+  const bkTopC  = P(cx + fx * (bucketDist + 0.22), cy + fy * (bucketDist + 0.22), boomZ + 0.68);
+  drawChromeCylinder(ctx, P, tcBase, bellMid, 0.58, 2.0);
+  // Z-Bar steel tilt link rod from bellcrank to bucket top
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = Math.max(2.6, 4.0 * P.zoom); ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(bellMid.x, bellMid.y); ctx.lineTo(bkTopC.x, bkTopC.y); ctx.stroke();
+  drawPivotPin(ctx, bellMid, Math.max(1.8, 2.4 * P.zoom));
+
+  // Twin Heavy Box-Section Lift Arms + Chrome Lift Cylinders + Hydraulic Hoses
+  for (const s of [-0.48, 0.48]) {
+    const pBase = P(cx + fx * 0.52 + nx * s, cy + fy * 0.52 + ny * s, 1.18);
+    const pTip  = P(cx + fx * bucketDist + nx * s, cy + fy * bucketDist + ny * s, boomZ + 0.36);
+    // Heavy yellow lift arm with dark bevel edge
+    ctx.strokeStyle = '#78350f'; ctx.lineWidth = Math.max(4.6, 7.2 * P.zoom);
+    ctx.beginPath(); ctx.moveTo(pBase.x, pBase.y); ctx.lineTo(pTip.x, pTip.y); ctx.stroke();
+    ctx.strokeStyle = '#f5b800'; ctx.lineWidth = Math.max(3.0, 4.8 * P.zoom);
+    ctx.beginPath(); ctx.moveTo(pBase.x, pBase.y - 1); ctx.lineTo(pTip.x, pTip.y - 1); ctx.stroke();
+    drawPivotPin(ctx, pBase, Math.max(2.0, 2.6 * P.zoom));
+    drawPivotPin(ctx, pTip, Math.max(1.8, 2.4 * P.zoom));
+
+    // Chrome Hydraulic Lift Cylinder beneath boom
+    const hBase = P(cx + fx * 0.65 + nx * s, cy + fy * 0.65 + ny * s, 0.72);
+    const hTip  = P(cx + fx * (bucketDist * 0.72) + nx * s, cy + fy * (bucketDist * 0.72) + ny * s, (1.18 + boomZ + 0.36) * 0.52);
+    drawChromeCylinder(ctx, P, hBase, hTip, 0.56, 2.1);
+
+    // Flexible black hydraulic hose along boom
+    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = Math.max(1.2, 1.6 * P.zoom);
+    ctx.beginPath();
+    ctx.moveTo(pBase.x, pBase.y - 3);
+    ctx.quadraticCurveTo((pBase.x + pTip.x) * 0.5, (pBase.y + pTip.y) * 0.5 + 8 * P.zoom, hTip.x, hTip.y);
+    ctx.stroke();
+  }
+
+  // 6. REINFORCED BRUSHED-STEEL BUCKET (Wear Plates, Spill Guard, Mud Patina, 5 Cutting Teeth)
+  const bkX = cx + fx * (bucketDist + 0.24), bkY = cy + fy * (bucketDist + 0.24);
+  const tilt = L.bucketTilt;
+  const bkBackL = P(bkX - nx * 0.82, bkY - ny * 0.82, boomZ + 0.70);
+  const bkBackR = P(bkX + nx * 0.82, bkY + ny * 0.82, boomZ + 0.70);
+  const bkSpillL = P(bkX - nx * 0.80, bkY - ny * 0.80, boomZ + 0.88);
+  const bkSpillR = P(bkX + nx * 0.80, bkY + ny * 0.80, boomZ + 0.88);
+  const bkBotL  = P(bkX - nx * 0.82 + fx * 0.16, bkY - ny * 0.82 + fy * 0.16, boomZ + 0.05);
+  const bkBotR  = P(bkX + nx * 0.82 + fx * 0.16, bkY + ny * 0.82 + fy * 0.16, boomZ + 0.05);
+  const lipZ = boomZ + 0.08 - tilt * 0.55;
+  const bkLipL  = P(bkX - nx * 0.82 + fx * 0.80, bkY - ny * 0.82 + fy * 0.80, lipZ);
+  const bkLipR  = P(bkX + nx * 0.82 + fx * 0.80, bkY + ny * 0.82 + fy * 0.80, lipZ);
+
+  const tex = ensureMachineTextures(ctx);
+  // Perforated top spill-guard grille
+  drawPoly(ctx, [bkSpillL, bkSpillR, bkBackR, bkBackL], 'rgba(30, 41, 59, 0.75)', '#0f172a', 1.1);
+  // Bucket back & floor with brushed steel texture
+  drawPoly(ctx, [bkBackL, bkBackR, bkBotR, bkBotL], '#2d3748', '#0f172a', 1.3);
+  drawPoly(ctx, [bkBotL, bkBotR, bkLipR, bkLipL], '#1a202c', '#0f172a', 1.3);
+  // Side welded wear plates
+  drawPoly(ctx, [bkBackL, bkBotL, bkLipL], '#475569', '#0f172a', 1.2);
+  drawPoly(ctx, [bkBackR, bkBotR, bkLipR], '#475569', '#0f172a', 1.2);
+
+  // Subtle mud patina overlay on bucket floor & front cutting lip
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(bkBotL.x, bkBotL.y); ctx.lineTo(bkBotR.x, bkBotR.y);
+  ctx.lineTo(bkLipR.x, bkLipR.y); ctx.lineTo(bkLipL.x, bkLipL.y);
+  ctx.closePath(); ctx.clip();
+  ctx.globalAlpha = 0.55; ctx.fillStyle = tex.mud; ctx.fill();
+  ctx.restore();
+
+  // Richly textured clumpy dirt heap inside bucket when hauling spoil!
+  if (L.hasLoad) {
+    const moundC = P(bkX + fx * 0.36, bkY + fy * 0.36, boomZ + 0.56);
+    ctx.fillStyle = '#5c3c22';
+    ctx.beginPath(); ctx.ellipse(moundC.x, moundC.y, 16 * P.zoom, 9 * P.zoom, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#7c5333';
+    ctx.beginPath(); ctx.ellipse(moundC.x - 3 * P.zoom, moundC.y - 2 * P.zoom, 10 * P.zoom, 5.5 * P.zoom, -0.2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#9c6f49';
+    ctx.beginPath(); ctx.ellipse(moundC.x + 4 * P.zoom, moundC.y - 3 * P.zoom, 5 * P.zoom, 3 * P.zoom, 0.3, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Bolted cutting edge + 5 heavy tungsten bucket cutting teeth with worn bright tips
+  ctx.strokeStyle = '#64748b'; ctx.lineWidth = Math.max(2.0, 2.8 * P.zoom);
+  ctx.beginPath(); ctx.moveTo(bkLipL.x, bkLipL.y); ctx.lineTo(bkLipR.x, bkLipR.y); ctx.stroke();
+  for (let i = 0; i <= 4; i++) {
+    const t = i / 4;
+    const lx = bkLipL.x + (bkLipR.x - bkLipL.x) * t;
+    const ly = bkLipL.y + (bkLipR.y - bkLipL.y) * t;
+    const tx = lx + fx * 6.5 * P.zoom, ty = ly + fy * 3.8 * P.zoom + 2.2 * P.zoom;
+    ctx.strokeStyle = '#ca8a04'; ctx.lineWidth = Math.max(2.6, 3.6 * P.zoom); ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(tx, ty); ctx.stroke();
+    // Bright metallic worn tooth tip
+    ctx.fillStyle = '#f8fafc';
+    ctx.beginPath(); ctx.arc(tx, ty, Math.max(1.0, 1.4 * P.zoom), 0, Math.PI * 2); ctx.fill();
+  }
+};
 
 
 /* ============================================================================
