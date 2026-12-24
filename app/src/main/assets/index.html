@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#2D2C28">
-<title>Свая · Буровая SANY SR250R PRO</title>
+<title>Свая · Буровая SANY SR250R PHOTOREAL v8.0</title>
 <style>
 :root{--panel:#2D2C28;--btn:#343432;--ink:#F3EBDD;--dim:#BDB3A3;--green:#56C567;--steel:#8CAAC4;--orange:#FA9501;--blue:#23ABFC;--yellow:#F7B033;--red:#E5533D;--concrete:#8FD3F0}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -120,7 +120,7 @@ button.big span{font-size:8.5px;max-width:calc(var(--bb) - 4px)}
 .linkb{appearance:none;background:none;border:none;color:var(--steel);font-size:13px;text-decoration:underline;cursor:pointer;padding:4px 0}
 
 /* === HD 20x Visual Polish CSS (preserves exact layout & controls) === */
-html,body{background:#47311d}
+html,body{background:#3e3932}
 #sec{border-radius:12px;border:1px solid rgba(255,235,200,.14);box-shadow:0 8px 28px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08);opacity:.98}
 #secT{border:1px solid rgba(255,230,190,.22);background:linear-gradient(180deg,rgba(56,54,49,.94),rgba(34,33,30,.96));box-shadow:0 2px 8px rgba(0,0,0,.45)}
 .pill{background:linear-gradient(180deg,rgba(52,50,46,.9),rgba(32,31,28,.92));border:1px solid rgba(255,235,200,.12);border-top-color:rgba(255,245,220,.22);box-shadow:0 4px 12px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.06);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
@@ -253,7 +253,7 @@ const shc=document.createElement('canvas'),shx=shc.getContext('2d');
 const C30=0.8660254,S30=0.5,SEG=0.5,TS=2; // TS: игровых минут за 1 с
 const PH=['Подготовка','Обсадка','Бурение','Каркас','ВПТ','Бетонирование','Извлечение','Контроль'];
 const PHS=['Разм.','Обсад.','Бур.','Карк.','ВПТ','Бетон','Извл.','Приём.'];
-const COL={soil:'#87603B',soilD:'#634123',soilL:'#9B734B',hole:'#241406',rim:'#4D2F16',Y:'#F8B92A',Y2:'#EE8C18',metal:'#7C858E',dark:'#363C42',track:'#2E3033',glass:'#2B4254',kelly:'#5D646B',conc:'#8ED5F2',stake:'#9A6838',vest:'#F56B14',pants:'#32548A',helmet:'#FFD024',skin:'#E2AE86',rust:'#BA6B2C',pipe:'#868E96',spoil:'#6E4828',cw:'#54595E'};
+const COL={soil:'#948A7C',soilD:'#6F665A',soilL:'#AFA698',hole:'#1D150E',rim:'#564B3E',Y:'#E8A628',Y2:'#C98014',R:'#C81E1E',R2:'#991515',metal:'#88939E',dark:'#262B31',track:'#25282C',glass:'#1F3445',kelly:'#C6D2DC',conc:'#94C9E0',stake:'#9A6838',vest:'#FF6B14',pants:'#2B4368',helmet:'#FFD228',skin:'#E2AE86',rust:'#A85C28',pipe:'#8E97A0',spoil:'#695746',cw:'#454A50'};
 const SOILS={
  loam:{n:'Суглинок',s:'суглинок',c:'#8A5A35',risk:.0015,over:1.05,stable:true},
  fill:{n:'Насыпь',s:'насыпь',c:'#9C7048',risk:.010,over:1.10,stable:false},
@@ -408,19 +408,21 @@ const matC={};
 function matProps(h){
  if(matC[h])return matC[h];
  const c=rgb(h);const sat=Math.max(...c)-Math.min(...c);const lum=(c[0]*0.3+c[1]*0.59+c[2]*0.11);
- let specAmt=0.14,pow=18;
- if(sat>95&&c[0]>175&&c[1]>100){specAmt=0.42;pow=22;} // glossy industrial yellow/orange paint
- else if(sat<35&&lum>95&&lum<225){specAmt=0.46;pow=26;} // brushed steel / chrome / pipes
- else if(c[2]>c[0]+15&&lum<125){specAmt=0.45;pow=40;} // glass
- else if(lum<65){specAmt=0.12;pow=16;} // dark rubber/iron
- return matC[h]={specAmt,pow};
+ let specAmt=0.16,pow=18,met=0;
+ if(sat>95&&c[0]>160&&c[1]<65){specAmt=0.46;pow=26;met=0.25;} // SANY crimson industrial enamel
+ else if(sat>85&&c[0]>175&&c[1]>100){specAmt=0.48;pow=24;met=0.20;} // SANY golden-amber enamel
+ else if(sat<35&&lum>165){specAmt=0.68;pow=36;met=0.75;} // mirror chrome / polished steel
+ else if(sat<35&&lum>90&&lum<=165){specAmt=0.44;pow=28;met=0.45;} // brushed steel / pipes / concrete
+ else if(c[2]>c[0]+12&&lum<125){specAmt=0.58;pow=44;met=0.35;} // tinted cab glass
+ else if(lum<65){specAmt=0.18;pow=18;met=0.15;} // dark rubber / gunmetal tracks
+ return matC[h]={specAmt,pow,met};
 }
 const shc2=document.createElement('canvas'),shx2=shc2.getContext('2d');
 function renderObjs(){
  const lx=-SHX,ly=-SHY,lz=1;
  if(shc2.width!==shc.width||shc2.height!==shc.height){shc2.width=shc.width;shc2.height=shc.height;}
- shx.setTransform(SHD,0,0,SHD,0,0);shx.clearRect(0,0,W,isoH);shx.fillStyle='#140d07';
- shx2.setTransform(SHD,0,0,SHD,0,0);shx2.clearRect(0,0,W,isoH);shx2.fillStyle='#120b05';
+ shx.setTransform(SHD,0,0,SHD,0,0);shx.clearRect(0,0,W,isoH);shx.fillStyle='#161310';
+ shx2.setTransform(SHD,0,0,SHD,0,0);shx2.clearRect(0,0,W,isoH);shx2.fillStyle='#120e0a';
  for(const o of objs){const fl=[];o._fl=fl;
   for(const f of o.f){const p=f.p,n=p.length;let nx=0,ny=0,nz=0,cx=0,cy=0,cz=0,mz=0,minz=1e9;
    for(let i=0;i<n;i++){const a=p[i],b=p[(i+1)%n];nx+=(a[1]-b[1])*(a[2]+b[2]);ny+=(a[2]-b[2])*(a[0]+b[0]);nz+=(a[0]-b[0])*(a[1]+b[1]);cx+=a[0];cy+=a[1];cz+=a[2];if(a[2]>mz)mz=a[2];if(a[2]<minz)minz=a[2];}
@@ -428,24 +430,25 @@ function renderObjs(){
    if(f.cen){if(nx*(cx-f.cen[0])+ny*(cy-f.cen[1])+nz*(cz-f.cen[2])<0){nx=-nx;ny=-ny;nz=-nz;}}
    if(o.sh&&mz>0.03&&(!f.cen||nx*lx+ny*ly+nz*lz>-0.02)){
     shx.beginPath();for(let i=0;i<n;i++){const q=p[i];const z=q[2]>0?q[2]:0;const s=P(q[0]+z*SHX,q[1]+z*SHY,0);i?shx.lineTo(s[0],s[1]):shx.moveTo(s[0],s[1]);}shx.fill();
-    if(minz<0.28){shx2.beginPath();for(let i=0;i<n;i++){const q=p[i];const z=Math.min(0.28,Math.max(0,q[2]));const s=P(q[0]+z*SHX*0.35,q[1]+z*SHY*0.35,0);i?shx2.lineTo(s[0],s[1]):shx2.moveTo(s[0],s[1]);}shx2.fill();}
+    if(minz<0.32){shx2.beginPath();for(let i=0;i<n;i++){const q=p[i];const z=Math.min(0.32,Math.max(0,q[2]));const s=P(q[0]+z*SHX*0.28,q[1]+z*SHY*0.28,0);i?shx2.lineTo(s[0],s[1]):shx2.moveTo(s[0],s[1]);}shx2.fill();}
    }
    if(!f.cen&&nx*V[0]+ny*V[1]+nz*V[2]<0){nx=-nx;ny=-ny;nz=-nz;}
    if(nx*V[0]+ny*V[1]+nz*V[2]<=0.001)continue;
    const ndl=Math.max(0,nx*LS[0]+ny*LS[1]+nz*LS[2]);
-   const hemi=0.48+0.14*(nz*0.5+0.5);
-   const groundAO=minz<0.25?0.88+0.12*Math.min(1,cz/0.7):1;
-   const s=(hemi+0.62*ndl)*groundAO;
+   const hemi=0.45+0.17*(nz*0.5+0.5);
+   const groundAO=minz<0.38?0.80+0.20*Math.min(1,cz/0.85):1;
+   const s=(hemi+0.68*ndl)*groundAO;
    const ndh=Math.max(0,nx*HV[0]+ny*HV[1]+nz*HV[2]);
    const mp=matProps(f.c);
-   const spec=ndl>0.05?mp.specAmt*Math.pow(ndh,mp.pow):0;
-   fl.push({f,d:cx+cy+cz,s,spec,nz,ndl,cz,minz});}}
- // Soft blurred cast shadow + crisp ground contact AO
+   const spec=ndl>0.04?mp.specAmt*Math.pow(ndh,mp.pow):0;
+   fl.push({f,d:cx+cy+cz,s,spec,nz,ndl,cz,minz,met:mp.met});}}
+ // Multi-layered soft cast shadow + dense ground contact AO
  ctx.save();ctx.setTransform(1,0,0,1,0,0);
- try{ctx.filter='blur(3px)';}catch(_){}
+ try{ctx.filter='blur(4px)';}catch(_){}
  ctx.globalAlpha=0.33;ctx.imageSmoothingEnabled=true;ctx.drawImage(shc,0,0,iso.width,iso.height);
+ try{ctx.filter='blur(1px)';}catch(_){}
+ ctx.globalAlpha=0.27;ctx.drawImage(shc2,0,0,iso.width,iso.height);
  try{ctx.filter='none';}catch(_){}
- ctx.globalAlpha=0.22;ctx.drawImage(shc2,0,0,iso.width,iso.height);
  ctx.restore();
  objs.sort((a,b)=>a.k-b.k);
  for(const o of objs){
@@ -454,28 +457,36 @@ function renderObjs(){
   for(const e of fl){
    const f=e.f,pts=f.p,n=pts.length;
    let yMin=1e9,yMax=-1e9,xMin=1e9,xMax=-1e9;
-   const sp=new Array(n);
    ctx.beginPath();
-   for(let i=0;i<n;i++){const q=pts[i],s=P(q[0],q[1],q[2]);sp[i]=s;if(s[1]<yMin)yMin=s[1];if(s[1]>yMax)yMax=s[1];if(s[0]<xMin)xMin=s[0];if(s[0]>xMax)xMax=s[0];i?ctx.lineTo(s[0],s[1]):ctx.moveTo(s[0],s[1]);}
+   for(let i=0;i<n;i++){const q=pts[i],s=P(q[0],q[1],q[2]);if(s[1]<yMin)yMin=s[1];if(s[1]>yMax)yMax=s[1];if(s[0]<xMin)xMin=s[0];if(s[0]>xMax)xMax=s[0];i?ctx.lineTo(s[0],s[1]):ctx.moveTo(s[0],s[1]);}
    ctx.closePath();
    const spanY=yMax-yMin,spanX=xMax-xMin;
-   if(spanY>7||spanX>10){
-    const g=ctx.createLinearGradient(xMin,yMin,xMax*0.35+xMin*0.65,yMax);
-    const topBoost=e.nz>0.4?1.08:1.10;
-    const botDim=e.minz<0.3?0.80:0.89;
-    g.addColorStop(0,shadePBR(f.c,e.s*topBoost,e.spec*1.25,e.nz));
-    g.addColorStop(0.55,shadePBR(f.c,e.s,e.spec*0.65,e.nz));
-    g.addColorStop(1,shadePBR(f.c,e.s*botDim,e.spec*0.2,e.nz));
+   if(spanY>5||spanX>7){
+    const g=ctx.createLinearGradient(xMin,yMin,xMax*0.42+xMin*0.58,yMax);
+    const topBoost=e.nz>0.4?1.12:1.15;
+    const midBoost=e.met>0.4?1.08:1.0;
+    const botDim=e.minz<0.45?0.72:0.86;
+    g.addColorStop(0,shadePBR(f.c,e.s*topBoost,e.spec*1.45,e.nz));
+    g.addColorStop(0.42,shadePBR(f.c,e.s*midBoost,e.spec*0.85,e.nz));
+    g.addColorStop(1,shadePBR(f.c,e.s*botDim,e.spec*0.18,e.nz));
     ctx.fillStyle=g;
    }else{
     ctx.fillStyle=shadePBR(f.c,e.s,e.spec,e.nz);
    }
    ctx.fill();
-   // Subtle beveled edge catchlight on sunlit top faces, crisp micro-seam on sides
-   if(e.nz>0.62&&spanX>4){
-    ctx.strokeStyle='rgba(255,248,225,.24)';ctx.lineWidth=0.9;ctx.stroke();
-   }else if(spanY>3.5||spanX>3.5){
-    ctx.strokeStyle=e.ndl>0.55?'rgba(255,244,218,.12)':'rgba(18,13,9,.22)';ctx.lineWidth=0.7;ctx.stroke();
+   // Subtle ground-mud weathering gradient on lower machinery faces (z < 0.7)
+   if(e.minz<0.55&&e.nz<0.45&&spanY>6){
+    const mg=ctx.createLinearGradient(0,yMin+spanY*0.45,0,yMax);
+    mg.addColorStop(0,'rgba(78,66,52,0)');mg.addColorStop(1,'rgba(64,52,40,.34)');
+    ctx.fillStyle=mg;ctx.fill();
+   }
+   // Zero cartoon black outlines: crisp 1px sunlit rim-light on top/sun faces, whisper-soft AO crease on shaded joints
+   if(e.nz>0.58&&spanX>3.5){
+    ctx.strokeStyle='rgba(255,250,235,.44)';ctx.lineWidth=0.95;ctx.stroke();
+   }else if(e.ndl>0.55&&(spanY>4||spanX>4)){
+    ctx.strokeStyle='rgba(255,248,228,.16)';ctx.lineWidth=0.7;ctx.stroke();
+   }else if(spanY>5||spanX>5){
+    ctx.strokeStyle='rgba(22,18,14,.14)';ctx.lineWidth=0.6;ctx.stroke();
    }
    if(f.o&&f.o.truss&&Math.abs(e.nz)<0.3)trussDeco(f.p,f.o.truss,e.s);
    if(f.o&&f.o.dc&&(Math.abs(e.nz)<0.3||f.o.top)&&f.p.length===4)decoFace(f.p,f.o,e.s);
@@ -483,12 +494,12 @@ function renderObjs(){
   for(const l of o.l){
    const a=P(...l.a),b=P(...l.b);
    const lw=l.w*Math.max(1,cam.k/26);
-   ctx.strokeStyle='rgba(12,10,8,.4)';ctx.lineWidth=lw+0.8;ctx.beginPath();ctx.moveTo(a[0],a[1]+0.6);ctx.lineTo(b[0],b[1]+0.6);ctx.stroke();
+   ctx.strokeStyle='rgba(12,10,8,.32)';ctx.lineWidth=lw+0.9;ctx.beginPath();ctx.moveTo(a[0],a[1]+0.7);ctx.lineTo(b[0],b[1]+0.7);ctx.stroke();
    ctx.strokeStyle=l.c;ctx.lineWidth=lw;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
   }
  }
 }
-// HD декор граней: отражающие стёкла, рельефные решётки, объёмная мачта, траки
+// Photorealistic surface details: panoramic curved-reflection cab glass, crimson SANY lattice mast, brushed louvers, steel grousers
 function decoFace(p,o,s){const Q=(u,v)=>{const a=lerp3(p[0],p[1],u),b=lerp3(p[3],p[2],u);return P(...lerp3(a,b,v));};
  const quad=(u0,u1,v0,v1)=>{const a=Q(u0,v0),b=Q(u1,v0),c=Q(u1,v1),d=Q(u0,v1);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(c[0],c[1]);ctx.lineTo(d[0],d[1]);ctx.closePath();return [a,b,c,d];};
  const seg=(u0,v0,u1,v1)=>{const a=Q(u0,v0),b=Q(u1,v1);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);};
@@ -496,48 +507,50 @@ function decoFace(p,o,s){const Q=(u,v)=>{const a=lerp3(p[0],p[1],u),b=lerp3(p[3]
  if(o.dc==='win'){
   const pts=quad(r[0],r[1],r[2],r[3]);
   const g=ctx.createLinearGradient(pts[3][0],pts[3][1],pts[1][0],pts[1][1]);
-  g.addColorStop(0,shadePBR('#78B0D4',Math.max(0.8,s),0.3,0.6));
-  g.addColorStop(0.45,shadePBR(o.gc||'#36566E',s,0.2,0.2));
-  g.addColorStop(1,shadePBR('#1A2B38',s*0.85,0.05,0));
+  g.addColorStop(0,shadePBR('#9AD0F0',Math.max(0.85,s),0.45,0.7));
+  g.addColorStop(0.35,shadePBR(o.gc||'#2B4A62',s,0.28,0.3));
+  g.addColorStop(0.75,shadePBR('#142330',s*0.9,0.12,0));
+  g.addColorStop(1,shadePBR('#0C161F',s*0.8,0.05,0));
   ctx.fillStyle=g;ctx.fill();
-  // crisp double sky reflection streak
   ctx.save();ctx.clip();
-  ctx.strokeStyle='rgba(230,248,255,.42)';ctx.lineWidth=lw*2.1;ctx.beginPath();
-  seg(r[0]+(r[1]-r[0])*0.12,r[2]+(r[3]-r[2])*0.15,r[0]+(r[1]-r[0])*0.46,r[3]-(r[3]-r[2])*0.05);ctx.stroke();
-  ctx.strokeStyle='rgba(230,248,255,.22)';ctx.lineWidth=lw*1.0;ctx.beginPath();
-  seg(r[0]+(r[1]-r[0])*0.38,r[2]+(r[3]-r[2])*0.10,r[0]+(r[1]-r[0])*0.66,r[3]-(r[3]-r[2])*0.05);ctx.stroke();
+  // Subtle operator head/shoulder silhouette inside cab glass
+  if(o.cab){const op=Q((r[0]+r[1])*0.52,(r[2]+r[3])*0.42);ctx.fillStyle='rgba(10,14,18,.48)';ctx.beginPath();ctx.arc(op[0],op[1]-lw*1.2,lw*1.8,0,6.283);ctx.fill();ctx.beginPath();ctx.ellipse(op[0],op[1]+lw*1.8,lw*3.1,lw*2.2,0,0,6.283);ctx.fill();}
+  // Panoramic sky-reflection streaks
+  ctx.strokeStyle='rgba(235,250,255,.52)';ctx.lineWidth=lw*2.3;ctx.beginPath();
+  seg(r[0]+(r[1]-r[0])*0.10,r[2]+(r[3]-r[2])*0.12,r[0]+(r[1]-r[0])*0.48,r[3]-(r[3]-r[2])*0.04);ctx.stroke();
+  ctx.strokeStyle='rgba(220,245,255,.24)';ctx.lineWidth=lw*1.1;ctx.beginPath();
+  seg(r[0]+(r[1]-r[0])*0.40,r[2]+(r[3]-r[2])*0.08,r[0]+(r[1]-r[0])*0.72,r[3]-(r[3]-r[2])*0.04);ctx.stroke();
   ctx.restore();
-  quad(r[0],r[1],r[2],r[3]);ctx.strokeStyle=shade('#1a2024',s);ctx.lineWidth=lw*1.15;ctx.stroke();
-  if(o.mul){ctx.strokeStyle=shade('#1a2024',s);ctx.lineWidth=lw*1.1;ctx.beginPath();seg((r[0]+r[1])/2,r[2],(r[0]+r[1])/2,r[3]);ctx.stroke();}
+  quad(r[0],r[1],r[2],r[3]);ctx.strokeStyle='rgba(18,22,26,.78)';ctx.lineWidth=lw*1.1;ctx.stroke();
+  if(o.mul){ctx.strokeStyle='rgba(20,24,28,.82)';ctx.lineWidth=lw*1.05;ctx.beginPath();seg((r[0]+r[1])/2,r[2],(r[0]+r[1])/2,r[3]);ctx.stroke();}
  }
  else if(o.dc==='slat'){
-  quad(r[0],r[1],r[2],r[3]);ctx.fillStyle=shade(o.bc||'#25282b',s*0.85);ctx.fill();
-  ctx.strokeStyle='rgba(10,10,12,.55)';ctx.lineWidth=lw*0.9;ctx.stroke();
-  const n=o.n||5;
-  ctx.strokeStyle=shade(o.lc||'#9ca4ac',s*1.08);ctx.lineWidth=lw*0.95;ctx.beginPath();
+  quad(r[0],r[1],r[2],r[3]);ctx.fillStyle=shade(o.bc||'#1B1E22',s*0.8);ctx.fill();
+  const n=o.n||6;
+  ctx.strokeStyle=shade(o.lc||'#949EA8',s*1.12);ctx.lineWidth=lw*0.85;ctx.beginPath();
   for(let i=1;i<n;i++){const v=r[2]+(r[3]-r[2])*i/n;seg(r[0]+0.03,v,r[1]-0.03,v);}ctx.stroke();
-  ctx.strokeStyle='rgba(0,0,0,.38)';ctx.lineWidth=lw*0.6;ctx.beginPath();
-  for(let i=1;i<n;i++){const v=r[2]+(r[3]-r[2])*(i-0.18)/n;seg(r[0]+0.03,v,r[1]-0.03,v);}ctx.stroke();
+  ctx.strokeStyle='rgba(0,0,0,.48)';ctx.lineWidth=lw*0.65;ctx.beginPath();
+  for(let i=1;i<n;i++){const v=r[2]+(r[3]-r[2])*(i-0.22)/n;seg(r[0]+0.03,v,r[1]-0.03,v);}ctx.stroke();
  }
- else if(o.dc==='lat'){
-  const pts=quad(0.15,0.85,0.07,0.93);
+ else if(o.dc==='lat'){// Iconic SANY Crimson-Red box-truss lattice mast with bolted splice flanges & steel edge glints
+  const pts=quad(0.14,0.86,0.06,0.94);
   const g=ctx.createLinearGradient(pts[0][0],pts[0][1],pts[2][0],pts[2][1]);
-  g.addColorStop(0,shade(o.bc||'#4e310a',s*0.75));g.addColorStop(1,shade(o.bc||'#6b4310',s*0.98));
+  g.addColorStop(0,shade(o.bc||'#3E0A0A',s*0.72));g.addColorStop(1,shade(o.bc||'#5E1212',s*0.95));
   ctx.fillStyle=g;ctx.fill();
-  // Diagonal bracing shadow + sunlit steel highlight
-  ctx.strokeStyle='rgba(25,14,4,.48)';ctx.lineWidth=Math.max(1.8,cam.k/9.5);ctx.beginPath();
-  seg(0.16,0.08,0.84,0.5);seg(0.84,0.5,0.16,0.92);ctx.stroke();
-  ctx.strokeStyle=shadePBR(o.lc||'#F8B92A',s*1.12,0.18,0.4);ctx.lineWidth=Math.max(1.3,cam.k/11.5);ctx.beginPath();
-  seg(0.16,0.08,0.84,0.5);seg(0.84,0.5,0.16,0.92);ctx.stroke();
-  ctx.strokeStyle='rgba(255,245,205,.32)';ctx.lineWidth=lw*0.8;ctx.beginPath();seg(0,0.99,1,0.99);ctx.stroke();
-  ctx.strokeStyle=shade('#5a390a',s);ctx.lineWidth=lw;ctx.beginPath();seg(0,0.01,1,0.01);ctx.stroke();
+  ctx.strokeStyle='rgba(25,5,5,.58)';ctx.lineWidth=Math.max(2.0,cam.k/9);ctx.beginPath();
+  seg(0.15,0.07,0.85,0.5);seg(0.85,0.5,0.15,0.93);ctx.stroke();
+  ctx.strokeStyle=shadePBR(o.lc||'#DC2626',s*1.18,0.32,0.45);ctx.lineWidth=Math.max(1.35,cam.k/11.5);ctx.beginPath();
+  seg(0.15,0.07,0.85,0.5);seg(0.85,0.5,0.15,0.93);ctx.stroke();
+  // Bolted flange plate seam at top of each mast section
+  ctx.strokeStyle='rgba(255,220,210,.36)';ctx.lineWidth=lw*0.9;ctx.beginPath();seg(0,0.985,1,0.985);ctx.stroke();
+  ctx.strokeStyle='rgba(40,8,8,.65)';ctx.lineWidth=lw*1.1;ctx.beginPath();seg(0,0.015,1,0.015);ctx.stroke();
  }
  else if(o.dc==='tread'){
   const n=o.n||10,off=((o.off||0)%1+1)%1;
-  ctx.strokeStyle=shade(o.lc||'#141517',s*0.85);ctx.lineWidth=Math.max(1.1,cam.k/15);ctx.beginPath();
+  ctx.strokeStyle=shade(o.lc||'#121417',s*0.82);ctx.lineWidth=Math.max(1.15,cam.k/14.5);ctx.beginPath();
   for(let i=0;i<n;i++){const u=(i+off)/n;if(o.h)seg(r[2],u,r[3],u);else seg(u,r[2],u,r[3]);}ctx.stroke();
-  ctx.strokeStyle='rgba(255,248,230,.14)';ctx.lineWidth=Math.max(0.7,cam.k/28);ctx.beginPath();
-  for(let i=0;i<n;i++){const u=((i+off+0.14)%n)/n;if(o.h)seg(r[2],u,r[3],u);else seg(u,r[2],u,r[3]);}ctx.stroke();
+  ctx.strokeStyle='rgba(235,242,250,.22)';ctx.lineWidth=Math.max(0.75,cam.k/26);ctx.beginPath();
+  for(let i=0;i<n;i++){const u=((i+off+0.15)%n)/n;if(o.h)seg(r[2],u,r[3],u);else seg(u,r[2],u,r[3]);}ctx.stroke();
  }
 }
 function trussDeco(p,col,s){const q=[...p].sort((a,b)=>a[2]-b[2]);const A=q[0],B=q[1];const top=[q[2],q[3]];
@@ -1225,7 +1238,7 @@ function drawKelly(r,p,driveZ){const kz=Math.max(0.05,r.toolZ+1.5);const E=Math.
  const h0=driveZ-0.3,h1=driveZ+1.8;const part=(zb,zt,rad,col)=>{if(zt>zb+0.02)frust([KX,0,zb],[KX,0,zt],rad,rad,col,8,'#2f2f30',r.rot);};
  const seg=(zb,zt,rad,col)=>{part(zb,Math.min(zt,h0),rad,col);part(Math.max(zb,h1),zt,rad,col);};
  for(let i=0;i<4;i++){const zb=Math.max(0.05,TOP-E*(i+1)/4),zt=Math.min(TOP,zb+Ls);if(i<3&&zb<=0.05&&zt<=0.06)continue;
-  const b=i===3?Math.max(0.05,kz):zb;seg(b,zt,R[i],i%2?'#5f5e5f':COL.kelly);
+  const b=i===3?Math.max(0.05,kz):zb;seg(b,zt,R[i],i%2?'#9BA8B4':COL.kelly);
   if(b>0.06&&(b+0.22<h0||b>h1))cylZ(KX,0,b,R[i]+0.05,0.2,i===3?COL.Y2:'#77767a',8);}
  // вертлюг и серьга
  box(KX,0,TOP,0.56,0.56,0.34,'#2f2f30');cylZ(KX,0,TOP+0.34,0.2,0.32,COL.Y2,8);line([KX,0,TOP+0.66],[KX,0,TOP+0.95],'#1a1a1a',2.2);
@@ -1233,7 +1246,7 @@ function drawKelly(r,p,driveZ){const kz=Math.max(0.05,r.toolZ+1.5);const E=Math.
  // вращатель на каретке
  box(KX-0.52,0,driveZ-0.15,0.3,1.25,2.2,'#3a3a3b');
  cylZ(KX,0,driveZ-0.3,0.52,0.32,'#55575a',10,'#808287',r.rot);
- box(KX,0,driveZ,1.15,1.3,1.3,'#3e3f41');box(KX,0,driveZ+1.3,0.95,1.1,0.5,COL.Y);
+ box(KX,0,driveZ,1.18,1.32,1.32,COL.R);box(KX,0,driveZ+1.32,0.98,1.12,0.52,'#2B3036');
  for(const s of [-1,1]){cylZ(KX-0.05,s*0.8,driveZ+0.3,0.24,1.05,'#2b2c2e',8);cylZ(KX-0.05,s*0.8,driveZ+1.35,0.26,0.1,COL.Y2,8);}
  drawTool(r,p);}
 function drawTool(r,p){const tz=r.toolZ,top=tz+1.5;if(top<=0.03||r._hide)return;const zb=Math.max(0.03,tz);const rr=(p?p.dia:1.02)/2;const t=p?p.tool:r.tool;const vis=tz>=0.03;
@@ -1299,7 +1312,7 @@ function drawRig(r){const p=G.p;const a=r.h,ath=r.th==null?r.h:r.th;const key=r.
  for(const s of [-1,1])frust([-2.45,s*0.72,3.72],[-2.45,s*0.8,3.72],0.5,0.5,COL.Y2,10);
  box(-0.45,0.55,3.0,0.6,0.9,0.18,'#3a3a3a');frust([-0.45,0.2,3.42],[-0.45,0.9,3.42],0.22,0.22,'#353535',8,'#5b5b5b',r.wrot*1.6);
  // кабина: остекление спереди и сбоку
- box(1.6,-1.1,1.55,1.7,1.05,1.85,COL.Y,{dc:'win',r:[0.08,0.92,0.4,0.93],mul:1});box(1.6,-1.1,3.4,1.82,1.12,0.1,COL.Y2);
+ box(1.6,-1.1,1.55,1.74,1.08,1.85,'#23282E',{dc:'win',cab:1,r:[0.06,0.94,0.36,0.93],mul:1});box(1.6,-1.1,3.4,1.86,1.16,0.12,'#1B1F24');box(1.15,-1.1,3.52,0.55,0.68,0.22,'#D5DCE2');
  box(2.48,-1.35,3.38,0.08,0.18,0.12,'#FFF6D6');box(2.48,-0.85,3.38,0.08,0.18,0.12,'#FFF6D6');
  {const aa=a+r.slew,ca=Math.cos(aa),sa=Math.sin(aa);
   beacon(r.x+ca*1.6+sa*1.1,r.y+sa*1.6-ca*1.1,3.62,0);
@@ -1307,24 +1320,25 @@ function drawRig(r){const p=G.p;const a=r.h,ath=r.th==null?r.h:r.th;const key=r.
  box(1.6,-1.78,1.3,0.8,0.26,0.08,'#555');
  // поручни
  line([-2.7,-1.52,3.08],[0.1,-1.52,3.08],'#d8c060',1.3);for(const x of [-2.7,-1.6,-0.5,0.1])line([x,-1.52,3.08],[x,-1.52,2.95],'#d8c060',1.2);
- // параллелограмм
- box(1.25,0,1.55,0.6,1.1,1.35,COL.Y2);
- for(const s of [-1,1]){beam([1.35,s*0.42,1.85],[3.5,s*0.42,2.15],0.16,COL.Y);beam([1.35,s*0.42,2.7],[3.5,s*0.42,3.0],0.16,COL.Y);
-  for(const z of [1.85,2.7])frust([1.35,s*0.32,z],[1.35,s*0.55,z],0.12,0.12,'#2a2a2a',6);}
- beam([1.5,0,2.0],[3.45,0,2.95],0.1,'#3a3b3d',6);
- // два гидроцилиндра подъёма мачты
+ // параллелограмм (фирменный малиново-красный SANY)
+ box(1.25,0,1.55,0.65,1.12,1.35,COL.R2);
+ for(const s of [-1,1]){beam([1.35,s*0.42,1.85],[3.5,s*0.42,2.15],0.17,COL.R);beam([1.35,s*0.42,2.7],[3.5,s*0.42,3.0],0.17,COL.R);
+  for(const z of [1.85,2.7])frust([1.35,s*0.32,z],[1.35,s*0.55,z],0.12,0.12,'#22262A',6);}
+ beam([1.5,0,2.0],[3.45,0,2.95],0.11,'#2E3338',6);
+ // два гидроцилиндра подъёма мачты с зеркальным хромом
  const driveZ=rigHeadZ(r);
- for(const s of [-1,1]){box(0.25,s*0.62,1.55,0.4,0.34,1.55,COL.Y2);const b=[0.25,s*0.62,3.1],t=[3.45,s*0.74,10.6],m=lerp3(b,t,0.56);
-  beam(b,m,0.19,'#3a3b3d',6);beam(lerp3(b,t,0.53),t,0.09,'#D9DDE1',6);frust([3.45,s*0.56,10.6],[3.45,s*0.84,10.6],0.14,0.14,'#2a2a2a',6);}
- box(3.3,0,10.3,0.25,1.6,0.65,COL.Y2);
- // мачта: коробчатые секции с облегчающими окнами, направляющие каретки
+ for(const s of [-1,1]){box(0.25,s*0.62,1.55,0.42,0.36,1.55,COL.R2);const b=[0.25,s*0.62,3.1],t=[3.45,s*0.74,10.6],m=lerp3(b,t,0.56);
+  beam(b,m,0.19,'#262B31',8);beam(lerp3(b,t,0.53),t,0.095,'#E6EFF7',8);frust([3.45,s*0.56,10.6],[3.45,s*0.84,10.6],0.14,0.14,'#22262A',6);}
+ box(3.3,0,10.3,0.28,1.62,0.68,COL.R2);
+ // фирменная малиново-красная коробчатая мачта SANY SR250R
  const m0=0.75,nS=9,hS=(MAST_TOP-m0)/nS;
- for(let i=0;i<nS;i++){const z=m0+i*hS;box(3.78,0,z,0.88,1.3,hS-0.02,COL.Y,{dc:'lat'});for(const s of [-1,1])box(4.25,s*0.5,z,0.08,0.14,hS-0.02,'#9a6414');}
- box(3.8,0,m0-0.4,1.0,1.4,0.45,'#3a3a3a');
+ for(let i=0;i<nS;i++){const z=m0+i*hS;box(3.78,0,z,0.90,1.32,hS-0.02,COL.R,{dc:'lat',bc:'#3F0A0A',lc:'#E53530'});for(const s of [-1,1])box(4.26,s*0.52,z,0.09,0.15,hS-0.02,'#7C1313');}
+ // красно-белая сигнальная полоса в основании мачты
+ box(3.8,0,m0-0.4,1.02,1.42,0.45,'#262A2E');box(3.8,0,m0-0.06,1.04,1.44,0.12,'#F2EFE9');
  // цилиндр подачи на боку мачты
- beam([3.8,-0.78,12.6],[3.8,-0.78,16.6],0.13,'#3a3b3d',6);beam([3.8,-0.78,12.6],[3.8,-0.78,driveZ+2.0],0.065,'#D9DDE1',6);
+ beam([3.8,-0.78,12.6],[3.8,-0.78,16.6],0.13,'#262B31',8);beam([3.8,-0.78,12.6],[3.8,-0.78,driveZ+2.0],0.07,'#E6EFF7',8);
  // оголовок с блоками
- box(3.95,0,MAST_TOP-0.05,1.5,1.45,0.55,COL.Y2);
+ box(3.95,0,MAST_TOP-0.05,1.52,1.48,0.58,COL.R2);
  frust([KX-0.3,-0.36,MAST_TOP+0.35],[KX-0.3,-0.04,MAST_TOP+0.35],0.33,0.33,'#333',10,'#4a4a4a',r.wrot);
  frust([KX-0.3,0.1,MAST_TOP+0.33],[KX-0.3,0.38,MAST_TOP+0.33],0.3,0.3,'#333',10,'#4a4a4a',r.wrot*1.6);
  frust([3.45,-0.15,MAST_TOP+0.3],[3.45,0.15,MAST_TOP+0.3],0.25,0.25,'#333',8);
@@ -1485,7 +1499,7 @@ function drawMixer(x,y,a,m,t,wr,st){beginObj(x+y+1.5);setT(x,y,0,a);st=st||0;wr=
  const rot=(t||0)*(m&&m.pouring>0?3:0.9);const seg=LOD<0.75?3:6;
  const ax=[[1.25,1.55,0.42],[0.4,1.66,1.12],[-0.9,1.84,1.2],[-2.3,2.02,1.12],[-3.3,2.18,0.55]];
  const pt=u=>{const k=Math.min(ax.length-2,Math.floor(u*(ax.length-1))),f=u*(ax.length-1)-k;const A=ax[k],B=ax[k+1];return [A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f,A[2]+(B[2]-A[2])*f];};
- FRM=6;for(let i=0;i<seg;i++){const A=pt(i/seg),B=pt((i+1)/seg);frust([A[0],0,A[1]],[B[0],0,B[1]],A[2],B[2],COL.Y,12,'#F2EEE4',rot-i*(LOD<0.75?0.75:0.45));}FRM=2;
+ FRM=6;for(let i=0;i<seg;i++){const A=pt(i/seg),B=pt((i+1)/seg);frust([A[0],0,A[1]],[B[0],0,B[1]],A[2],B[2],'#D62828',14,'#F5F3EE',rot-i*(LOD<0.75?0.75:0.45));}FRM=2;
  // загрузочная воронка, лоток, лестница с площадкой
  frust([-3.45,0,2.5],[-3.7,0,3.05],0.3,0.62,'#4a4a4a',8);frust([-3.7,0,3.05],[-3.72,0,3.12],0.64,0.64,'#3a3a3a',8);
  box(-3.62,0,1.62,0.32,0.62,0.3,'#5a5a5a');beam([-3.75,0,1.7],[-4.75,0,1.15],0.14,'#8a8a8a',4);face([[-3.75,-0.24,1.86],[-4.75,-0.24,1.31],[-4.75,0.24,1.31],[-3.75,0.24,1.86]],'#6f6f6f',[-4.2,0,1.0]);
@@ -1661,28 +1675,29 @@ function drawSmoke(){for(const s of G.smoke){const q=P(s.x,s.y,s.z);const k=s.ag
  if(G.fx.length&&G.qte&&G.qte.type==='dock'&&G.p){const c=P(G.p.hx,G.p.hy,1.0);const g=ctx.createRadialGradient(c[0],c[1],0,c[0],c[1],cam.k*1.5);g.addColorStop(0,'rgba(220,242,255,.7)');g.addColorStop(0.5,'rgba(120,200,255,.28)');g.addColorStop(1,'rgba(120,200,255,0)');ctx.fillStyle=g;ctx.fillRect(c[0]-cam.k*1.5,c[1]-cam.k*1.5,cam.k*3.0,cam.k*3.0);}}
 
 let _gtex=null;function groundTex(){if(_gtex)return _gtex;
- const S=512,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');const R=mulberry(5);
- // Subtle warm earth base variation patches
- for(let i=0;i<65;i++){const x=R()*S,y=R()*S,r=22+R()*58;const gr=g.createRadialGradient(x,y,2,x,y,r);
-  const dark=R()<0.5;gr.addColorStop(0,dark?`rgba(72,46,24,${0.13+R()*0.1})`:`rgba(182,138,94,${0.11+R()*0.09})`);gr.addColorStop(1,'rgba(0,0,0,0)');
+ const S=1024,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');const R=mulberry(17);
+ // Base mottled compacted limestone-gravel & warm site earth
+ for(let i=0;i<140;i++){const x=R()*S,y=R()*S,r=36+R()*110;const gr=g.createRadialGradient(x,y,4,x,y,r);
+  const v=R();
+  const col=v<0.38?`rgba(104,95,84,${0.14+R()*0.10})`:v<0.72?`rgba(182,174,160,${0.12+R()*0.10})`:`rgba(148,126,98,${0.11+R()*0.09})`;
+  gr.addColorStop(0,col);gr.addColorStop(1,'rgba(0,0,0,0)');
   g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,6.283);g.fill();}
- // Fine compacted mineral & sand grain
- for(let i=0;i<3600;i++){const x=R()*S,y=R()*S,s=0.7+R()*2.1,v=R();
-  g.fillStyle=v<0.42?`rgba(54,34,17,${0.16+R()*0.22})`:v<0.82?`rgba(188,146,102,${0.14+R()*0.18})`:`rgba(136,126,114,${0.22+R()*0.22})`;
-  g.beginPath();g.ellipse(x,y,s,s*(0.5+R()*0.55),R()*3.14,0,6.283);g.fill();}
- // 3D-shaded gravel pebbles (shadow + sunlit top highlight)
- for(let i=0;i<240;i++){const x=R()*S,y=R()*S,rx=1.6+R()*3.0,ry=rx*(0.55+R()*0.35),ang=R()*3.14;
-  g.fillStyle='rgba(30,18,8,.28)';g.beginPath();g.ellipse(x+1.1,y+1.1,rx,ry,ang,0,6.283);g.fill();
-  const tone=118+Math.floor(R()*56);
-  g.fillStyle=`rgb(${tone},${tone-10},${tone-22})`;g.beginPath();g.ellipse(x,y,rx,ry,ang,0,6.283);g.fill();
-  g.fillStyle='rgba(255,244,225,.28)';g.beginPath();g.ellipse(x-rx*0.25,y-ry*0.25,rx*0.45,ry*0.4,ang,0,6.283);g.fill();}
- // Subtle compacted dirt scratches & tiny dry grass fibers
- for(let i=0;i<160;i++){const x=R()*S,y=R()*S,l=6+R()*16,a=R()*3.14;
-  g.strokeStyle=R()<0.78?`rgba(62,38,18,${0.12+R()*0.14})`:`rgba(125,135,72,${0.18+R()*0.16})`;
-  g.lineWidth=0.7+R()*0.9;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke();}
+ // 12,000+ crisp crushed-granite aggregate & sand micro-grains
+ for(let i=0;i<12000;i++){const x=R()*S,y=R()*S,s=0.6+R()*1.9,v=R();
+  g.fillStyle=v<0.35?`rgba(62,58,52,${0.18+R()*0.24})`:v<0.68?`rgba(205,198,186,${0.16+R()*0.22})`:v<0.88?`rgba(136,128,118,${0.20+R()*0.24})`:`rgba(162,132,96,${0.16+R()*0.18})`;
+  g.fillRect(x,y,s,s*(0.6+R()*0.5));}
+ // 1,100+ 3D-shaded crushed granite pebbles & river cobbles (individual drop shadow + stone body + sunlit crest)
+ for(let i=0;i<1100;i++){const x=R()*S,y=R()*S,rx=1.4+R()*3.4,ry=rx*(0.52+R()*0.38),ang=R()*3.14;
+  g.fillStyle='rgba(28,24,18,.30)';g.beginPath();g.ellipse(x+1.1,y+1.2,rx,ry,ang,0,6.283);g.fill();
+  const tone=105+Math.floor(R()*82),warm=Math.floor((R()-0.45)*20);
+  g.fillStyle=`rgb(${Math.min(235,tone+warm)},${tone},${Math.max(50,tone-warm*0.6-6)})`;g.beginPath();g.ellipse(x,y,rx,ry,ang,0,6.283);g.fill();
+  g.fillStyle='rgba(255,252,245,.34)';g.beginPath();g.ellipse(x-rx*0.28,y-ry*0.28,rx*0.44,ry*0.38,ang,0,6.283);g.fill();}
+ // Subtle compacted wheel-dust striations
+ for(let i=0;i<220;i++){const x=R()*S,y=R()*S,l=10+R()*26,a=R()*3.14;
+  g.strokeStyle=`rgba(82,74,64,${0.09+R()*0.10})`;g.lineWidth=0.8+R()*1.1;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke();}
  _gtex=ctx.createPattern(c,'repeat');return _gtex;}
-function drawGroundTex(d,mo){d=d||DPR;mo=mo||0;const k=cam.k,sc=1/64;const a=C30*k*d,b=S30*k*d;const e=(cam.ox+mo-((cam.x)-(cam.y))*C30*k)*d,f=(cam.oy+mo-((cam.x)+(cam.y))*S30*k)*d;
- ctx.save();ctx.setTransform(a*sc,b*sc,-a*sc,b*sc,e,f);ctx.fillStyle=groundTex();ctx.globalAlpha=0.96;ctx.fillRect(-45*64,-45*64,90*64,90*64);ctx.restore();}
+function drawGroundTex(d,mo){d=d||DPR;mo=mo||0;const k=cam.k,sc=1/128;const a=C30*k*d,b=S30*k*d;const e=(cam.ox+mo-((cam.x)-(cam.y))*C30*k)*d,f=(cam.oy+mo-((cam.x)+(cam.y))*S30*k)*d;
+ ctx.save();ctx.setTransform(a*sc,b*sc,-a*sc,b*sc,e,f);ctx.fillStyle=groundTex();ctx.globalAlpha=0.98;ctx.fillRect(-45*128,-45*128,90*128,90*128);ctx.restore();}
 // ---------- v5: обустройство площадки (только визуал, не сохраняется, вне зоны хода буровой) ----------
 function siteBuild(){const R=mulberry(91),S={ruts:[],deb:[],fence:[],masts:[],stacks:[]};
  // забор: профлист на столбах, ворота на дороге и широкий въезд погрузчика с запада
@@ -1708,6 +1723,15 @@ function siteVis(x,y,z,r){const a=P(x,y,0),b=P(x,y,z||0);const m=(r||3)*cam.k+40
 // слой земли: временная дорога из плит, колеи, разметка осей, следы гусениц, лужи у скважин
 function drawSiteGround(){visSync();if(!VIS.site)VIS.site=siteBuild();const S=VIS.site,k=cam.k;
  // Precast PAG-14 concrete road slabs with weathered edges & beveled joints
+ // Shimmering turquoise river bank along the far site edge (especially iconic for Sangtuda / Contract 2!)
+ {const rG=ctx.createLinearGradient(...P(28,-20,0),...P(44,24,0));
+  rG.addColorStop(0,'#3BB4CA');rG.addColorStop(0.5,'#238EA8');rG.addColorStop(1,'#166982');
+  poly([[28.2,-42],[56,-42],[56,42],[28.2,42]],'#2EA4BC');
+  // Wet stony shoreline transition
+  poly([[26.4,-42],[28.8,-42],[28.8,42],[26.4,42]],'rgba(78,74,64,.55)');
+  // Crisp sunlight water shimmer lines
+  ctx.strokeStyle='rgba(210,248,255,.32)';ctx.lineWidth=Math.max(1,k*0.06);ctx.beginPath();
+  for(let wy=-34;wy<=34;wy+=3.8){const a=P(30.5+(wy%7)*0.4,wy,0),b=P(34.5+(wy%5)*0.6,wy+1.2,0);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);}ctx.stroke();}
  const drawSlab=(x0,y0,x1,y1)=>{
   const shadeAlt=((Math.round(x0+y0))&1)?'#A1988B':'#968D80';
   poly([[x0,y0],[x1,y0],[x1,y1],[x0,y1]],shadeAlt);
@@ -1862,8 +1886,8 @@ function drawScene(t){visSync();{const n=performance.now()/1000;VIS.dt=VIS.t0?Ma
  {const aa=r.h+r.slew,ca=Math.cos(aa),sa=Math.sin(aa);
   const bc=P(r.x-ca*3.35,r.y-sa*3.35,2.25);
   if(cam.k>=10){ctx.save();ctx.font=`800 ${Math.round(Math.max(8,cam.k*0.36))}px system-ui,sans-serif`;ctx.textAlign='center';
-   ctx.fillStyle='rgba(20,16,12,.75)';ctx.fillText('SANY SR250R',bc[0]+1,bc[1]+1);
-   ctx.fillStyle='#FFF5D6';ctx.fillText('SANY SR250R',bc[0],bc[1]);ctx.restore();}
+   ctx.fillStyle='rgba(255,240,190,.35)';ctx.fillText('SANY SR250R',bc[0]+0.8,bc[1]+0.8);
+   ctx.fillStyle='#181410';ctx.fillText('SANY SR250R',bc[0],bc[1]);ctx.restore();}
   if(siteVis(25.4,-19,3.1,5)&&cam.k>=11){const sc2=P(24.0,-19,3.2);ctx.save();ctx.font=`700 ${Math.round(Math.max(8,cam.k*0.30))}px system-ui,sans-serif`;ctx.textAlign='center';
    ctx.fillStyle='rgba(22,26,32,.85)';rr(sc2[0]-46,sc2[1]-11,92,15,4);ctx.fill();ctx.fillStyle='#FFE082';ctx.fillText('ПРОРАБКА · СП 45',sc2[0],sc2[1]);ctx.restore();}}
  for(const fx of VIS.proFx){const q=P(fx.x,fx.y,fx.z);const al=Math.max(0,1-fx.age/fx.life);
