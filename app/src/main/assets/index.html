@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#2D2C28">
-<title>Свая · Буровая SANY SR250R PHOTOREAL v8.0</title>
+<title>Свая · Буровая SANY SR250R MEGA-WORLD v9.0</title>
 <style>
 :root{--panel:#2D2C28;--btn:#343432;--ink:#F3EBDD;--dim:#BDB3A3;--green:#56C567;--steel:#8CAAC4;--orange:#FA9501;--blue:#23ABFC;--yellow:#F7B033;--red:#E5533D;--concrete:#8FD3F0}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -202,6 +202,7 @@ body.short #sys button{width:26px;height:26px;font-size:11px}
     <div class="tg"><div class="tv"><span>Момент</span><b id="tmTrq">45 кН·м</b></div><div class="tb"><i id="tbTrq" style="background:#5ED470"></i></div></div>
     <div class="tg"><div class="tv"><span>Обороты</span><b id="tmRpm">18 об/м</b></div><div class="tb"><i id="tbRpm" style="background:#38B6FF"></i></div></div>
     <div class="tg"><div class="tv"><span>Коронка</span><b id="tmTmp">42 °C</b></div><div class="tb"><i id="tbTmp" style="background:#F8B92A"></i></div></div>
+    <div class="tg"><div class="tv"><span>Келли</span><b id="tmKel">1/4 · 0,0м</b></div><div class="tb"><i id="tbKel" style="background:#C6D2DC"></i></div></div>
   </div>
 </div>
 <div id="ctrl">
@@ -268,14 +269,14 @@ const WEAR={loam:{bucket:.002,auger:.002,core:.001},fill:{bucket:.004,auger:.004
 const TOOLS={bucket:{n:'Ковшовый бур',s:'ковш',cap:2.5},auger:{n:'Шнек',s:'шнек',cap:1.6},core:{n:'Колонковый бур',s:'колонк.',cap:1.5}};
 const CAGE_OUT=1.2; // выпуски каркаса над землёй, м (усл.)
 const LEVELS=[
- {n:'Объект 1 · Стандартная площадка',sub:'Ø1020 мм × 25 м · суглинок, линзы песка и гравия, сухо · 1 свая',dia:1.02,depth:25,piles:1,norm:360,metal:6,
-  old:[[-5,-5],[0,-5]],fresh:[],building:false,ref:true,water:false},
- {n:'Объект 2 · Берег бирюзовой реки',sub:'галечник + плывун, водоносный горизонт 6–9 м, строгая обсадка по СП 45.13330 · 2 сваи',dia:1.02,depth:25,piles:2,norm:420,metal:8,
-  old:[[-5,-5]],fresh:[],building:false,water:true},
- {n:'Объект 3 · Скальное основание',sub:'суглинок, кровля известняка/гранита 40–60 МПа на 14–18 м, свая 21 м · нужен Колонок · 2 сваи',dia:1.02,depth:21,piles:2,norm:560,metal:6,
-  old:[],fresh:[[0,0,20],[5,-5,30]],building:true,water:false},
- {n:'Объект 4 · Буросекущая стена (Разрез А-А)',sub:'высокоточные перекрывающиеся сваи Ø1020 мм × 23 м · плывун + глубокая скала · 3 сваи',dia:1.02,depth:23,piles:3,norm:640,metal:10,
-  old:[[-5,0],[5,0]],fresh:[[0,-5,24]],building:true,water:true,secant:true}
+ {n:'Объект 1 · Большая площадка (24 сваи)',sub:'Ø1020 мм × 25 м · свайное поле 6×4 (оси 1–6 / А–Г), суглинок и линзы песка · большой город вокруг',dia:1.02,depth:25,piles:1,norm:360,metal:8,
+  old:[[-12.5,-7.5],[-7.5,-7.5]],fresh:[],building:false,ref:true,water:false,grid:'6x4'},
+ {n:'Объект 2 · Берег бирюзовой реки (20 свай)',sub:'поле 5×4 у бирюзовой набережной · галечник + плывун, УГВ 6–9 м, строгая обсадка по СП 45.13330',dia:1.02,depth:25,piles:2,norm:420,metal:10,
+  old:[[-10,-7.5]],fresh:[],building:false,water:true,grid:'5x4'},
+ {n:'Объект 3 · Скальный котлован (24 сваи)',sub:'поле 6×4 в скальном котловане · известняк/гранит 40–60 МПа с 14–18 м, нужен Колонок',dia:1.02,depth:21,piles:2,norm:560,metal:8,
+  old:[],fresh:[[-2.5,-2.5,20],[2.5,-7.5,30]],building:true,water:false,grid:'6x4'},
+ {n:'Объект 4 · Буросекущая стена Разрез А-А (32 сваи)',sub:'длинная стена 2×16 перекрывающихся свай Ø1020×23 м · плывун + глубокая скала',dia:1.02,depth:23,piles:3,norm:640,metal:12,
+  old:[[-15,-2.2],[-10,-2.2],[10,-2.2]],fresh:[[0,-2.2,24]],building:true,water:true,secant:true,grid:'2x16'}
 ];
 // ---------- разрез каждой скважины ----------
 function carve(L,a,b,t){const out=[];for(const l of L){if(l[1]<=a||l[0]>=b){out.push(l);continue;}if(l[0]<a)out.push([l[0],a,l[2]]);if(l[1]>b)out.push([b,l[1],l[2]]);}out.push([a,b,t]);out.sort((x,y)=>x[0]-y[0]);return out;}
@@ -387,6 +388,21 @@ function frust(a,b,r1,r2,col,n,col2,rot){
  face(A,col,cen);face(B,col,cen);
 }
 const cylZ=(x,y,z,r,h,col,n,col2,rot)=>frust([x,y,z],[x,y,z+h],r,r,col,n,col2,rot);
+// TRUE HOLLOW STEEL CYLINDER (no flat solid top cap! visible dark inner bore + steel wall rim + optional cutting shoe teeth)
+function hollowCylZ(x,y,z,rO,rI,h,col,n,col2,rot,teeth){
+ n=n||14;if(LOD<1&&n>8)n=Math.max(8,Math.round(n*LOD/2)*2);
+ const z1=z+h,cen=[x,y,z+h/2];
+ const ring=(r,zz)=>{const o=[];for(let i=0;i<n;i++){const an=(i/n)*6.283185+(rot||0);o.push([x+Math.cos(an)*r,y+Math.sin(an)*r,zz]);}return o;};
+ const OA=ring(rO,z),OB=ring(rO,z1),IA=ring(rI,Math.max(z,z1-Math.min(h,2.2))),IB=ring(rI,z1);
+ // Inner dark recessed bore wall (drawn first so outer wall & rim occlude cleanly)
+ for(let i=0;i<n;i++){const j=(i+1)%n;face([IB[i],IB[j],IA[j],IA[i]],i%2?'#181411':'#241F1A',null);}
+ // Outer steel wall
+ for(let i=0;i<n;i++){const j=(i+1)%n;face([OA[i],OA[j],OB[j],OB[i]],(col2&&(i%2===1))?col2:col,cen);}
+ // Top annular steel wall-thickness rim (hollow ring!)
+ for(let i=0;i<n;i++){const j=(i+1)%n;face([OB[i],OB[j],IB[j],IB[i]],'#B4BDC6',[x,y,z1-0.2]);}
+ // Optional cutting shoe teeth at bottom (башмак с зубьями)
+ if(teeth&&z>0.04){for(let i=0;i<8;i++){const an=(i/8)*6.283+(rot||0),c=Math.cos(an),s=Math.sin(an);beam([x+c*rO,y+s*rO,z+0.05],[x+c*rO,y+s*rO,z-0.14],0.045,'#FFD024',4);}}
+}
 const beam=(a,b,r,col,n)=>frust(a,b,r,r,col,n||6,null,Math.PI/4);
 const lerp3=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
 const rgbC={};
@@ -545,6 +561,23 @@ function decoFace(p,o,s){const Q=(u,v)=>{const a=lerp3(p[0],p[1],u),b=lerp3(p[3]
   ctx.strokeStyle='rgba(255,220,210,.36)';ctx.lineWidth=lw*0.9;ctx.beginPath();seg(0,0.985,1,0.985);ctx.stroke();
   ctx.strokeStyle='rgba(40,8,8,.65)';ctx.lineWidth=lw*1.1;ctx.beginPath();seg(0,0.015,1,0.015);ctx.stroke();
  }
+ else if(o.dc==='bldg'){
+  const fl=o.fl||5,cols=o.cols||4;
+  // Subtle concrete panel horizontal & vertical joints
+  ctx.strokeStyle='rgba(20,18,16,.22)';ctx.lineWidth=Math.max(0.7,cam.k/32);ctx.beginPath();
+  for(let f=1;f<fl;f++)seg(0,f/fl,1,f/fl);
+  for(let c=1;c<cols;c++)seg(c/cols,0,c/cols,1);
+  ctx.stroke();
+  // Multi-floor recessed windows (glow warm amber in Dusk!)
+  for(let f=0;f<fl;f++){const v0=(f+0.26)/fl,v1=(f+0.78)/fl;
+   for(let c=0;c<cols;c++){const u0=(c+0.18)/cols,u1=(c+0.82)/cols;
+    quad(u0,u1,v0,v1);
+    const lit=VIS.lit===2&&(((f*7+c*13+(o.seed||0))%5)<3);
+    ctx.fillStyle=lit?'rgba(255,216,120,.88)':shadePBR('#27435A',s*0.95,0.28,0.25);
+    ctx.fill();
+    if(!lit&&cam.k>7){ctx.strokeStyle='rgba(210,240,255,.28)';ctx.lineWidth=Math.max(0.6,cam.k/28);ctx.beginPath();seg(u0+(u1-u0)*0.15,v0+(v1-v0)*0.2,u0+(u1-u0)*0.55,v1-(v1-v0)*0.1);ctx.stroke();}
+   }}
+ }
  else if(o.dc==='tread'){
   const n=o.n||10,off=((o.off||0)%1+1)%1;
   ctx.strokeStyle=shade(o.lc||'#121417',s*0.82);ctx.lineWidth=Math.max(1.15,cam.k/14.5);ctx.beginPath();
@@ -656,27 +689,31 @@ function newLevel(li){
   mounds:[],mid:0,cs:null,smoke:[],fx:[],smAcc:0,
   truck:{st:'off',x:32,y:0,a:Math.PI,load:0,px:0,py:0},loader:{st:'off',x:-30,y:0,a:0,load:0,cd:3,t:0,mid:null}};
  let idx=0;
- for(const x of [-5,0,5])for(const y of [-5,0,5]){const st={x,y,state:'stake',age:0,n:idx+1,soil:genSoil(li,idx)};idx++;
-  if(L.old.some(o=>o[0]===x&&o[1]===y))st.state='old';
-  const f=L.fresh.find(o=>o[0]===x&&o[1]===y);if(f){st.state='fresh';st.age=f[2];}
+ const xs=L.grid==='5x4'?[-10,-5,0,5,10]:L.grid==='2x16'?Array.from({length:16},(_,k)=>-18.75+k*2.5):[-12.5,-7.5,-2.5,2.5,7.5,12.5];
+ const ys=L.grid==='2x16'?[-2.2,2.2]:[-7.5,-2.5,2.5,7.5];
+ g.gridX=xs;g.gridY=ys;
+ for(const x of xs)for(const y of ys){
+  const yy=L.grid==='2x16'?(y+(idx%2?0.55:-0.55)):y;
+  const st={x,y:yy,state:'stake',age:0,n:idx+1,soil:genSoil(li,idx)};idx++;
+  if(L.old.some(o=>Math.abs(o[0]-x)<0.6&&Math.abs(o[1]-y)<0.6))st.state='old';
+  const f=L.fresh.find(o=>Math.abs(o[0]-x)<0.6&&Math.abs(o[1]-y)<0.6);if(f){st.state='fresh';st.age=f[2];}
   g.piles.push(st);}
- for(let i=0;i<46;i++){const r=1.2+rnd()*3.2,a=rnd()*6.28;const pts=[];for(let j=0;j<8;j++){const aa=a+j/8*6.28,rr=r*(0.7+rnd()*0.5);pts.push([Math.cos(aa)*rr,Math.sin(aa)*rr]);}
-  g.patches.push({x:(rnd()-.5)*60,y:(rnd()-.5)*60,pts,c:rnd()<0.55?COL.soilD:COL.soilL,a:0.25+rnd()*0.3});}
- g.pebbles=[];for(let i=0;i<260;i++)g.pebbles.push([(rnd()-.5)*60,(rnd()-.5)*60,rnd()]);
+ for(let i=0;i<90;i++){const r=1.8+rnd()*4.8,a=rnd()*6.28;const pts=[];for(let j=0;j<8;j++){const aa=a+j/8*6.28,rr=r*(0.7+rnd()*0.5);pts.push([Math.cos(aa)*rr,Math.sin(aa)*rr]);}
+  g.patches.push({x:(rnd()-.5)*110,y:(rnd()-.5)*110,pts,c:rnd()<0.55?COL.soilD:COL.soilL,a:0.22+rnd()*0.28});}
+ g.pebbles=[];for(let i=0;i<420;i++)g.pebbles.push([(rnd()-.5)*110,(rnd()-.5)*110,rnd()]);
  const D=g.decor;
- D.push({t:'pipes',x:14,y:8,a:0,n:3});D.push({t:'pipes',x:13,y:-2,a:Math.PI/2,n:3});D.push({t:'pipes',x:9,y:16,a:0,n:2});
- D.push({t:'cages',x:-2,y:16.5,a:0});
- if(!L.building)D.push({t:'cages',x:6,y:-13.5,a:0});
- D.push({t:'collar',x:-19,y:-12});D.push({t:'collar',x:10,y:-10});D.push({t:'collar',x:10,y:1.5});
- D.push({t:'tools',x:16.5,y:-8});
- if(L.building){D.push({t:'building',x:1,y:-16.5,w:16,d:5,h:7});g.obst.push({rect:[-7,-19,9,-14]});}
- g.puddles=L.water?[[-11,1,1.6],[10,7,1.2],[3,9,1]]:[];
- for(const d of D){if(d.t==='pipes'||d.t==='cages')g.obst.push({x:d.x,y:d.y,r:3});if(d.t==='collar'||d.t==='adapter')g.obst.push({x:d.x,y:d.y,r:1.4});if(d.t==='tools')g.obst.push({x:d.x,y:d.y,r:3});}
- g.rig={x:-12,y:-3,h:Math.PI/2,slew:0,toolZ:1.5,tool:'bucket',rot:0,trk:0,wrot:0,loadS:0.12,loadT:0.12,spin:0,winch:0,grind:0};
- g.crane={x:-19,y:9,h:Math.PI,tip:0};
- g.obst.push({x:g.crane.x,y:g.crane.y,r:3.4,cr:1});
- g.park={x:-15,y:12.5};g.obst.push({x:g.park.x,y:g.park.y,r:3.4});
- g.workers=[{x:-7,y:-1.5,hx:-7,hy:-1.5},{x:3.2,y:-8.2,hx:3.2,hy:-8.2},{x:8.6,y:3.6,hx:8.6,hy:3.6},{x:-4.8,y:5.8,hx:-4.8,hy:5.8}].map((w,i)=>Object.assign(w,{ph:i,face:i*1.3,act:null,mv:0}));
+ D.push({t:'pipes',x:24,y:12,a:0,n:4});D.push({t:'pipes',x:23,y:-6,a:Math.PI/2,n:4});D.push({t:'pipes',x:16,y:26,a:0,n:3});
+ D.push({t:'cages',x:-4,y:26.5,a:0});D.push({t:'cages',x:8,y:-20.5,a:0});
+ D.push({t:'collar',x:-26,y:-16});D.push({t:'collar',x:20,y:-15});D.push({t:'collar',x:20,y:4});
+ D.push({t:'tools',x:26.5,y:-14});
+ if(L.building){D.push({t:'building',x:0,y:-26,w:20,d:6,h:8});g.obst.push({rect:[-10,-29,10,-23]});}
+ g.puddles=L.water?[[-16,2,2.0],[18,11,1.6],[5,15,1.4],[-10,-14,1.5]]:[[-17,5,1.4],[17,-10,1.2]];
+ for(const d of D){if(d.t==='pipes'||d.t==='cages')g.obst.push({x:d.x,y:d.y,r:3.2});if(d.t==='collar'||d.t==='adapter')g.obst.push({x:d.x,y:d.y,r:1.5});if(d.t==='tools')g.obst.push({x:d.x,y:d.y,r:3.2});}
+ g.rig={x:-18,y:-4,h:Math.PI/2,slew:0,toolZ:1.5,tool:'bucket',rot:0,trk:0,wrot:0,loadS:0.12,loadT:0.12,spin:0,winch:0,grind:0};
+ g.crane={x:-28,y:16,h:Math.PI,tip:0};
+ g.obst.push({x:g.crane.x,y:g.crane.y,r:3.6,cr:1});
+ g.park={x:-22,y:ROAD_Y};g.obst.push({x:g.park.x,y:g.park.y,r:3.4});
+ g.workers=[{x:-12,y:-2.5,hx:-12,hy:-2.5},{x:6,y:-12,hx:6,hy:-12},{x:16,y:5,hx:16,hy:5},{x:-8,y:12,hx:-8,hy:12},{x:14,y:-12,hx:14,hy:-12},{x:-16,y:10,hx:-16,hy:10}].map((w,i)=>Object.assign(w,{ph:i,face:i*1.1,act:null,mv:0}));
  return g;
 }
 function newPile(st){
@@ -738,7 +775,7 @@ function loadRun(){const o=readRun();if(!o){toast('Сохранение не н�
 const MODE_SPD=[0.6,1,1.5],MODE_RISK=[0.5,1,2.4],MODE_OVER=[1,1.02,1.08],LIFT=[4,6,9];
 function dirInput(){let x=0,y=0;if(keys.up){x-=1;y-=1;}if(keys.down){x+=1;y+=1;}if(keys.left){x-=1;y+=1;}if(keys.right){x+=1;y-=1;}const m=Math.hypot(x,y);return m?[x/m,y/m]:[0,0];}
 function collides(x,y,h){if(h==null)h=G.rig.h;const pts=[[x,y,2.6],[x+Math.cos(h)*4.6,y+Math.sin(h)*4.6,0.9]];
- for(const [px,py,r] of pts){if(Math.abs(px)>22||Math.abs(py)>22)return 'граница площадки';
+ for(const [px,py,r] of pts){if(Math.abs(px)>41||Math.abs(py)>41)return 'граница площадки';
   for(const o of G.obst){if(o.rect){const [a,b,c,d]=o.rect;if(px+r>a&&px-r<c&&py+r>b&&py-r<d)return 'здание';}else if(Math.hypot(px-o.x,py-o.y)<o.r+r*0.85)return 'препятствие';}
   for(const m of G.mixers){if(m.pos&&Math.hypot(px-m.pos[0],py-m.pos[1])<2.4+r*0.8)return 'миксер';}}
  return null;}
@@ -795,8 +832,15 @@ function toolButton(){const p=G.p,r=G.rig;
  openModal('Смена инструмента',`<p>Забой ${fm(p.depth)} м, следующий грунт: <b>${SOILS[s].n}</b>${wet(p.depth+0.01)?' под водой':''}.</p><p style="font-size:12.5px;color:#BDB3A3">Шнек быстрее в сухом связном грунте, в обводнённом песке теряет грунт (шлам). Ковшовый бур — универсальный, держит водонасыщенный песок. Колонковый бур — для скалы.</p>`,
   ['auger','bucket','core'].map(t=>({t:TOOLS[t].n+(t===rec?' — рекомендуется':'')+(t===p.tool?' (стоит)':''),s:`ёмкость ${fm(TOOLS[t].cap)} м · подача здесь ${fm(FEED[s][t]*(t==='auger'&&wet(p.depth+0.01)&&s!=='loam'?0.65:1))} м/с (усл.) · износ ${Math.round((p.wear[t]||0)*100)} % · +10 мин`,dis:t===p.tool,
    f:()=>{G.anim={t:0,dur:2.0,f:k=>{r.toolZ=1.5+Math.sin(k*Math.PI)*0.8;},end:()=>{p.tool=t;r.tool=t;r.toolZ=1.5;addMin(10);if(t==='core')p.rockAsked=true;toast(`${TOOLS[t].n} установлен`,true);sfx('clank');}};}})));}
-function qteStart(type,cb){G.qte={type,t:0,pos:0,zone:type==='dock'?[0.42,0.58]:[0.38,0.62],cb};}
-function qteHit(){const q=G.qte;const ok=q.pos>=q.zone[0]&&q.pos<=q.zone[1];G.qte=null;q.cb(ok);}
+// v9.0: Arcade green-zone moving QTE bar REMOVED! Replaced with authentic mechanical alignment & coupling animation.
+function qteStart(type,cb){
+ sfx(type==='dock'?'weld':'clank');
+ toast(type==='dock'?'Стыковка и сварка секции каркаса…':'Соосное совмещение и затяжка болтов обсадной…',true);
+ G.anim={t:0,dur:0.85,f:k=>{
+   if(type==='dock'&&G.p&&Math.random()<0.45){G.fx.push({x:G.p.hx,y:G.p.hy,z:1.0,vx:(Math.random()-.5)*4,vy:(Math.random()-.5)*4,vz:1+Math.random()*3,age:0,life:0.25});}
+ },end:()=>{sfx(type==='dock'?'clank':'ratchet');cb(true);}};
+}
+function qteHit(){}
 function exposedUnstable(p){for(let d=p.casingDepth;d<p.depth;d+=SEG){const s=SOILS[soilAt(d)];if(!s.stable)return soilAt(d);}return null;}
 function aqOpen(p){const w=p.soil.water;if(w==null)return false;for(let d=Math.max(p.casingDepth,w);d<p.depth;d+=SEG){if(!SOILS[soilAt(d)].stable)return true;}return false;}
 function collapse(p){const s=exposedUnstable(p)||soilAt(Math.max(p.casingDepth,p.depth-1));
@@ -1012,6 +1056,9 @@ function update(dt){
   if(p._pw!=null)p._pw-=dt;
   if(hit('fin'))finishPour();break;}
  case 'pull':{if(hit('c1'))p.mode=1;if(hit('c2'))p.mode=2;if(hit('c3'))p.mode=3;const fast=p.mode===3;
+   // SANY SR250R physically drives BACK over the concreted borehole to extract the hollow casing!
+   {const tx=p.hx-Math.cos(r.h)*4.6,ty=p.hy-Math.sin(r.h)*4.6,dx=tx-r.x,dy=ty-r.y,dd=Math.hypot(dx,dy);
+    if(dd>0.08){const sp=Math.min(dd,4.2*dt);r.x+=dx/dd*sp;r.y+=dy/dd*sp;r.trk+=sp*1.5;r.slew*=0.9;r.loadT=0.45;}}
   if(keys.up&&p.casingDepth>0){const dz=Math.min(p.casingDepth,(fast?1.6:0.8)*dt);p.casingDepth-=dz;r.loadT=0.7;spinT=0.35;r.winch=0.8;
    const ann=Math.PI*p.dia*0.03*dz*(fast?1.8:1);p.ct+=ann/area(p,p.ct+0.01);
    const need=Math.min(3,p.casingDepth);if(p.casingDepth>0.3&&p.casingDepth-p.ct<need-0.05)viol(p,'neck','пережим: бетон < 3 м над низом обсадной',15);
@@ -1234,20 +1281,62 @@ function rigHeadZ(r){visSync();const p=G.p,cs=G.cs;let tg=rigDriveZ(r),ex=true,a
  else{V.t+=dt;if(V.t<2.5&&Math.abs(tg-V.z)>0.03)ex=false;}
  if(ex)V.z=tg;else V.z+=Math.max(-4.5*dt,Math.min(4.5*dt,tg-V.z));V.att=att;return V.z;}
 function casOsc(r){return Math.sin(r.rot*0.9)*0.5;}
-function drawKelly(r,p,driveZ){const kz=Math.max(0.05,r.toolZ+1.5);const E=Math.max(0,TOP-kz);const Ls=Math.max(5.0,E/4+0.6);const R=[0.3,0.25,0.2,0.155];
- const h0=driveZ-0.3,h1=driveZ+1.8;const part=(zb,zt,rad,col)=>{if(zt>zb+0.02)frust([KX,0,zb],[KX,0,zt],rad,rad,col,8,'#2f2f30',r.rot);};
- const seg=(zb,zt,rad,col)=>{part(zb,Math.min(zt,h0),rad,col);part(Math.max(zb,h1),zt,rad,col);};
- for(let i=0;i<4;i++){const zb=Math.max(0.05,TOP-E*(i+1)/4),zt=Math.min(TOP,zb+Ls);if(i<3&&zb<=0.05&&zt<=0.06)continue;
-  const b=i===3?Math.max(0.05,kz):zb;seg(b,zt,R[i],i%2?'#9BA8B4':COL.kelly);
-  if(b>0.06&&(b+0.22<h0||b>h1))cylZ(KX,0,b,R[i]+0.05,0.2,i===3?COL.Y2:'#77767a',8);}
- // вертлюг и серьга
- box(KX,0,TOP,0.56,0.56,0.34,'#2f2f30');cylZ(KX,0,TOP+0.34,0.2,0.32,COL.Y2,8);line([KX,0,TOP+0.66],[KX,0,TOP+0.95],'#1a1a1a',2.2);
- line([KX,0,TOP+0.95],[KX+0.02,-0.18,CROWN-0.38],'#151515',1.5);
- // вращатель на каретке
- box(KX-0.52,0,driveZ-0.15,0.3,1.25,2.2,'#3a3a3b');
- cylZ(KX,0,driveZ-0.3,0.52,0.32,'#55575a',10,'#808287',r.rot);
- box(KX,0,driveZ,1.18,1.32,1.32,COL.R);box(KX,0,driveZ+1.32,0.98,1.12,0.52,'#2B3036');
- for(const s of [-1,1]){cylZ(KX-0.05,s*0.8,driveZ+0.3,0.24,1.05,'#2b2c2e',8);cylZ(KX-0.05,s*0.8,driveZ+1.35,0.26,0.1,COL.Y2,8);}
+// Authentic 4-section interlocking telescopic Kelly bar state (sequential extension 0-7 / 7-14 / 14-21 / 21-30m)
+function kellyTelemetry(r,p){
+ const ext=Math.max(0,p?(p.depth+Math.max(0,-r.toolZ-p.depth)):Math.max(0,-r.toolZ));
+ const depth=Math.max(0,-r.toolZ);
+ const sec=Math.min(4,Math.max(1,Math.floor(depth/7)+1));
+ return {sec,depth,ext};
+}
+function drawKelly(r,p,driveZ){
+ const kz=Math.max(0.05,r.toolZ+1.5);
+ const depth=Math.max(0,-r.toolZ);
+ const secActive=Math.min(4,Math.max(1,Math.floor(depth/7)+1));
+ if(VIS._kSec!=null&&VIS._kSec!==secActive&&G.step==='drill'){sfx('clank');}
+ VIS._kSec=secActive;
+ // 4 stepped telescoping steel sections (visibly thicker outer -> inner with longitudinal drive keys & locking collars!)
+ const R=[0.35,0.28,0.22,0.16];
+ const h0=driveZ-0.38,h1=driveZ+1.84;
+ const part=(zb,zt,rad,col,mud)=>{
+  if(zt<=zb+0.02)return;
+  frust([KX,0,zb],[KX,0,zt],rad,rad,mud?'#7E786E':col,12,'#505860',r.rot);
+  // 3 longitudinal drive keys/ribs rotating with the Kelly bar
+  if(LOD>=0.75)for(let k=0;k<3;k++){const an=r.rot+k*2.0944;beam([KX+Math.cos(an)*rad,Math.sin(an)*rad,zb],[KX+Math.cos(an)*rad,Math.sin(an)*rad,zt],0.026,'#353B42',4);}
+ };
+ const seg=(zb,zt,rad,col,mud)=>{part(zb,Math.min(zt,h0),rad,col,mud);part(Math.max(zb,h1),zt,rad,col,mud);};
+ const E=Math.max(0,TOP-kz);
+ for(let i=0;i<4;i++){
+  // Sequential telescoping extension: outer sections lead, inner sections telescope down as depth increases
+  const secShare=Math.min(1,Math.max(0,(depth+1.5)/7-i+1));
+  const zb=i===3?Math.max(0.05,kz):Math.max(0.05,TOP-Math.min(E,(i+1)*Math.max(3.6,E/4)));
+  const zt=Math.min(TOP,zb+Math.max(5.2,E/4+1.2));
+  if(i<3&&zb<=0.05&&zt<=0.06)continue;
+  const col=i%2?'#A9B6C2':COL.kelly;
+  seg(zb,zt,R[i],col,i>=2&&depth>4);
+  // Bolted metallic locking collar stop at each section bottom!
+  if(zb>0.06&&(zb+0.24<h0||zb>h1)){cylZ(KX,0,zb,R[i]+0.06,0.22,i===3?'#D93829':'#545C64',14);}
+ }
+ // Top Kelly swivel & main-winch wire rope paying out over crown sheave
+ cylZ(KX,0,TOP,0.34,0.36,'#2B3036',14);cylZ(KX,0,TOP+0.36,0.22,0.32,COL.R,12);
+ line([KX,0,TOP+0.68],[KX,0,TOP+0.98],'#1A1D20',2.4);
+ line([KX,0,TOP+0.98],[KX+0.02,-0.18,CROWN-0.38],'#15181B',1.7);
+ // === ROUND / CYLINDRICAL ROTARY DRIVE HEAD (Вращатель круглый, НЕ квадратный!) ===
+ // Rear mast-carriage slide bracket gripping the crimson lattice mast rails
+ box(KX-0.56,0,driveZ-0.15,0.28,1.22,2.10,'#282D33');
+ // Rotating round bottom Kelly drive sleeve
+ cylZ(KX,0,driveZ-0.36,0.54,0.32,'#5E6770',16,'#9AA6B2',r.rot);
+ // Heavy ROUND cylindrical main gearbox drum (20 smooth facets!)
+ cylZ(KX,0,driveZ,0.72,1.28,COL.R,20);
+ // Upper & lower bolted circular flange rings
+ cylZ(KX,0,driveZ-0.06,0.78,0.12,'#2B3036',20);
+ cylZ(KX,0,driveZ+1.22,0.78,0.12,'#2B3036',20);
+ // Tapered round top Kelly guide bellmouth collar
+ frust([KX,0,driveZ+1.34],[KX,0,driveZ+1.82],0.68,0.44,'#2E343B',18);
+ // Dual compact cylindrical hydraulic drive motors on left/right flanks
+ for(const s of [-1,1]){
+  cylZ(KX-0.04,s*0.86,driveZ+0.26,0.23,1.06,'#252A30',14);
+  cylZ(KX-0.04,s*0.86,driveZ+1.32,0.25,0.12,COL.R2,14);
+ }
  drawTool(r,p);}
 function drawTool(r,p){const tz=r.toolZ,top=tz+1.5;if(top<=0.03||r._hide)return;const zb=Math.max(0.03,tz);const rr=(p?p.dia:1.02)/2;const t=p?p.tool:r.tool;const vis=tz>=0.03;
  const ring=(n,f)=>{for(let i=0;i<n;i++){const an=i/n*6.283+r.rot;f(Math.cos(an),Math.sin(an));}};
@@ -1363,9 +1452,14 @@ function drawCasAdapter(r,p,driveZ){const R=p.dia/2+0.2,zb=driveZ-0.3-0.55,att=V
  if(!att)for(let i=0;i<4;i++){const an=i/4*6.283+0.4;line([KX+Math.cos(an)*(R-0.08),Math.sin(an)*(R-0.08),zb],[KX+Math.cos(an)*(R-0.12),Math.sin(an)*(R-0.12),zb-0.22],'#2a2a2a',2);}}
 function casStick(p){if(G.step==='pull')return 0.5+((p.casingLen-p.casingDepth)%3);return 0.5+Math.max(0,p.casingLen-p.casingDepth);}
 function drawCasing(x,y,p){if(p.casingLen<=0)return;if(p.casingDepth<=0&&G.step!=='casing')return;const above=casStick(p);
- beginObj(x+y+0.5);setT(0,0,0,0);cylZ(x,y,0,p.dia/2+0.06,above,'#7C7268',14,'#857B70',G.step==='casing'?(VIS.hd&&VIS.hd.att?casOsc(G.rig):0):0);
- for(let z=above-3;z>0.05;z-=3){for(let i=0;i<12;i++){const a1=i/12*6.283,a2=(i+1)/12*6.283,R=p.dia/2+0.08;line([x+Math.cos(a1)*R,y+Math.sin(a1)*R,z],[x+Math.cos(a2)*R,y+Math.sin(a2)*R,z],'#3a332c',1.5);}}
- if(G.step==='pull'){beginObj(x+y+0.9);cylZ(x,y,above-0.05,p.dia/2+0.25,0.55,COL.Y2,12,'#C8781A',G.rig.rot*0.3);}}
+ const R=p.dia/2+0.07,rot=G.step==='casing'?(VIS.hd&&VIS.hd.att?casOsc(G.rig):0):(G.step==='pull'?Math.sin(G.rig.rot*0.5)*0.25:0);
+ beginObj(x+y+0.5);setT(0,0,0,0);
+ hollowCylZ(x,y,0,R,R-0.09,above,'#837A70',16,'#6E665D',rot,false);
+ // Bolted bayonet coupling joints every 3m
+ for(let z=above-3;z>0.05;z-=3){for(let i=0;i<12;i++){const a1=i/12*6.283,a2=(i+1)/12*6.283,Rj=R+0.02;line([x+Math.cos(a1)*Rj,y+Math.sin(a1)*Rj,z],[x+Math.cos(a2)*Rj,y+Math.sin(a2)*Rj,z],'#2E2924',1.6);}}
+ // Coupling bolt lugs around top hollow rim
+ for(let i=0;i<6;i++){const an=rot+i*1.047;box(x+Math.cos(an)*R,y+Math.sin(an)*R,above-0.14,0.08,0.08,0.12,'#2B2724');}
+ if(G.step==='pull'){beginObj(x+y+0.9);setT(0,0,0,0);hollowCylZ(x,y,above-0.08,R+0.20,R+0.02,0.52,COL.R,16,COL.R2,rot,false);}}
 function movingPipe(p){const cs=G.cs;if(!cs||!['lift','lower','join'].includes(cs.stage))return null;const tr=G.truck;const st=p.casingLen>0?casStick(p):0.5;
  const bed=[tr.x+Math.cos(tr.a)*-1.0,tr.y+Math.sin(tr.a)*-1.0,2.2];const hole=[p.hx,p.hy,st+1.2+1.5];
  let c,th,dir;if(cs.stage==='lift'){const k=Math.min(1,cs.t/1.8),e=k*k*(3-2*k);c=[bed[0]+(hole[0]-bed[0])*e,bed[1]+(hole[1]-bed[1])*e,bed[2]+(hole[2]-bed[2])*e+Math.sin(e*Math.PI)*2.5];th=e*Math.PI/2;}
@@ -1374,7 +1468,9 @@ function movingPipe(p){const cs=G.cs;if(!cs||!['lift','lower','join'].includes(c
  return {a:[c[0]-dir[0]*1.5,c[1]-dir[1]*1.5,c[2]-dir[2]*1.5],b:[c[0]+dir[0]*1.5,c[1]+dir[1]*1.5,c[2]+dir[2]*1.5]};}
 function drawMovingPipe(p){const m=movingPipe(p);if(!m)return;const r=G.rig;const ang=r.h+r.slew;
  const crown=[r.x+Math.cos(ang)*(KX-0.3)-Math.sin(ang)*0.24,r.y+Math.sin(ang)*(KX-0.3)+Math.cos(ang)*0.24,MAST_TOP+0.33];
- beginObj((m.a[0]+m.b[0])/2+(m.a[1]+m.b[1])/2+0.8);setT(0,0,0,0);frust(m.a,m.b,p.dia/2+0.06,p.dia/2+0.06,'#857B70',12,'#7C7268');
+ beginObj((m.a[0]+m.b[0])/2+(m.a[1]+m.b[1])/2+0.8);setT(0,0,0,0);
+ if(Math.abs(m.b[2]-m.a[2])>2.0){const z0=Math.min(m.a[2],m.b[2]),h=Math.abs(m.b[2]-m.a[2]),R=p.dia/2+0.07;hollowCylZ(m.a[0],m.a[1],z0,R,R-0.09,h,'#887F75',14,'#736A61',0,p.casingLen===0);}
+ else{frust(m.a,m.b,p.dia/2+0.06,p.dia/2+0.06,'#887F75',12,'#736A61');}
  const tp=m.b[2]>m.a[2]?m.b:m.a;if(!(VIS.hd&&VIS.hd.att))line(crown,tp,'#151515',1.3);}
 function drawTruck(tr){if(tr.st==='off')return;beginObj(tr.x+tr.y+1.6);setT(tr.x,tr.y,0,tr.a);
  box(0,0,0.55,8.6,2.2,0.4,'#2e2f31');for(const s of [-1,1])for(const ix of [-3.0,-1.9,2.9])frust([ix,s*0.95,0.55],[ix,s*1.2,0.55],0.52,0.52,'#1d1d1e',8,'#333',tr.wr||0);
@@ -1477,7 +1573,7 @@ function drawLoader(ld){if(ld.st==='off'||ld.x<-31)return;visSync();
  if(ld.st==='scoop'&&ld.t>0.45&&ld.t<1.35&&Math.random()<0.5){const q=[ld.x+Math.cos(v.af)*4,ld.y+Math.sin(v.af)*4];addDust(q[0],q[1],1,0.6);}
  beacon(ld.x+Math.cos(v.ar)*-0.55,ld.y+Math.sin(v.ar)*-0.55,2.85,1.3);}
 // ---------- миксеры: очередь по дороге, заезд задом к скважине, отъезд ----------
-const ROAD_Y=12.5;
+const ROAD_Y=21.5;
 function mxWheel(cx,cy,st,y0,y1,r,rot,hub){const c=Math.cos(st),s=Math.sin(st);const P0=[cx-s*y0,cy+c*y0,r],P1=[cx-s*y1,cy+c*y1,r];
  frust(P0,P1,r,r,'#262627',12,'#313132',rot);if(hub){const sg=Math.sign(y1-y0)||1,y2=y1+sg*0.03;frust(P1,[cx-s*y2,cy+c*y2,r],r*0.55,r*0.55,'#9a9ea3',8,'#7f8388',rot);frust([cx-s*y2,cy+c*y2,r],[cx-s*(y2+sg*0.08),cy+c*(y2+sg*0.08),r],r*0.18,r*0.14,'#55585c',6);}}
 function drawMixer(x,y,a,m,t,wr,st){beginObj(x+y+1.5);setT(x,y,0,a);st=st||0;wr=wr||0;const GL='#4d6d80',DK='#2e2f31',WH='#E9E4D8';
@@ -1659,7 +1755,15 @@ function drawHole(p){const x=p.hx,y=p.hy,r=p.dia/2,c=P(x,y,0);
  }
  isoEll(x,y,r,null,'rgba(18,10,4,.75)',1.3);}
 function drawTremIso(p){const t=p.trem;const S=tremLen(t);if(!S)return;const top=G.step==='trem'?t.hop:S-t.bottom;
- beginObj(p.hx+p.hy+1.2);setT(p.hx,p.hy,0,0);cylZ(0,0,0,0.13,Math.max(0.2,top),'#B8C4CE',8);frust([0,0,top],[0,0,top+0.9],0.14,0.6,'#9aa6b0',10);}
+ beginObj(p.hx+p.hy+1.2);setT(p.hx,p.hy,0,0);
+ hollowCylZ(0,0,0,0.16,0.11,Math.max(0.25,top),'#B8C4CE',12,'#8E9AA4',0,false);
+ // Bolted steel flange collars along exposed tremie pipe
+ for(let z=0.5;z<top-0.1;z+=1.0)cylZ(0,0,z,0.23,0.08,'#4B535B',12);
+ // Iconic crimson-orange conical concrete pouring hopper (воронка ВПТ) with hollow dark interior!
+ frust([0,0,top],[0,0,top+0.95],0.17,0.68,'#D94A1E',16,'#B83812');
+ cylZ(0,0,top+0.92,0.70,0.08,'#2E3338',16);
+ const pouring=G.mixers.some(m=>m.pouring>0);
+ cylZ(0,0,top+0.94,0.58,0.04,pouring?'#9BD5EE':'#1E1A16',14);}
 function drawSmoke(){for(const s of G.smoke){const q=P(s.x,s.y,s.z);const k=s.age/s.life;const al=s.a0*(k<0.12?k/0.12:1-(k-0.12)/0.88);if(al<=0.01)continue;
  const R=Math.max(2.2,s.s*cam.k*1.4);
  const g=ctx.createRadialGradient(q[0]-R*0.2,q[1]-R*0.2,R*0.06,q[0],q[1],R);
@@ -1697,41 +1801,42 @@ let _gtex=null;function groundTex(){if(_gtex)return _gtex;
   g.strokeStyle=`rgba(82,74,64,${0.09+R()*0.10})`;g.lineWidth=0.8+R()*1.1;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke();}
  _gtex=ctx.createPattern(c,'repeat');return _gtex;}
 function drawGroundTex(d,mo){d=d||DPR;mo=mo||0;const k=cam.k,sc=1/128;const a=C30*k*d,b=S30*k*d;const e=(cam.ox+mo-((cam.x)-(cam.y))*C30*k)*d,f=(cam.oy+mo-((cam.x)+(cam.y))*S30*k)*d;
- ctx.save();ctx.setTransform(a*sc,b*sc,-a*sc,b*sc,e,f);ctx.fillStyle=groundTex();ctx.globalAlpha=0.98;ctx.fillRect(-45*128,-45*128,90*128,90*128);ctx.restore();}
+ ctx.save();ctx.setTransform(a*sc,b*sc,-a*sc,b*sc,e,f);ctx.fillStyle=groundTex();ctx.globalAlpha=0.98;ctx.fillRect(-110*128,-110*128,220*128,220*128);ctx.restore();}
 // ---------- v5: обустройство площадки (только визуал, не сохраняется, вне зоны хода буровой) ----------
 function siteBuild(){const R=mulberry(91),S={ruts:[],deb:[],fence:[],masts:[],stacks:[]};
- // забор: профлист на столбах, ворота на дороге и широкий въезд погрузчика с запада
- const F=27.5,seg=6;
+ // 5x expanded construction perimeter fence (F = 44 -> 88x88m site!)
+ const F=44,seg=8;
  for(let x=-F;x<F-0.01;x+=seg)S.fence.push([x,-F,x+seg,-F]);
- for(let y=-F;y<F-0.01;y+=seg){if(!(y+seg>ROAD_Y-4&&y<ROAD_Y+4))S.fence.push([F,y,F,y+seg]);if(y+seg<-17||y>17)S.fence.push([-F,y,-F,y+seg]);}
- for(let x=-F;x<F-0.01;x+=seg)if(!(x+seg>-17.5&&x<-9.5))S.fence.push([x,F,x+seg,F]);
- S.masts=[[-24.5,-24.5],[24.5,-24.5],[24.5,24.5],[-24.5,24.5]];
- S.stacks=[{t:'rebar',x:24.6,y:3,a:Math.PI/2},{t:'rebar',x:24.6,y:-7,a:Math.PI/2},{t:'casing',x:-6,y:24.8,a:0},{t:'pallet',x:8,y:24.6,a:0.1}];
- // мелочь: доски, поддоны, конусы, мешки
+ for(let y=-F;y<F-0.01;y+=seg){if(!(y+seg>ROAD_Y-5&&y<ROAD_Y+5))S.fence.push([F,y,F,y+seg]);if(y+seg<-22||y>22)S.fence.push([-F,y,-F,y+seg]);}
+ for(let x=-F;x<F-0.01;x+=seg)if(!(x+seg>-24&&x<-12))S.fence.push([x,F,x+seg,F]);
+ S.masts=[[-38,-38],[38,-38],[38,38],[-38,38],[0,-38],[0,38]];
+ S.stacks=[{t:'rebar',x:36,y:6,a:Math.PI/2},{t:'rebar',x:36,y:-10,a:Math.PI/2},{t:'casing',x:-8,y:37,a:0},{t:'casing',x:12,y:37,a:0},{t:'pallet',x:24,y:36,a:0.1}];
  const band=(a,b)=>a+R()*(b-a);
- for(let i=0;i<14;i++){let x,y;const side=i%4;if(side===0){x=band(-20,20);y=band(-26.5,-23.5);}else if(side===1){x=band(23.5,26.5);y=band(-22,8);}else if(side===2){x=band(-4,20);y=band(23.5,26.5);}else{x=band(-26.5,-23.5);y=band(18,24);}
+ for(let i=0;i<28;i++){let x,y;const side=i%4;if(side===0){x=band(-34,34);y=band(-42,-36);}else if(side===1){x=band(35,42);y=band(-32,14);}else if(side===2){x=band(-6,32);y=band(35,42);}else{x=band(-42,-35);y=band(22,36);}
   S.deb.push({t:i%3===0?'board2':'board',x,y,a:R()*3.14});}
- for(const [x,y] of [[-9.5,15.4],[-17.5,15.4],[9,15.6],[16,15.6],[23.4,9],[23.4,16]])S.deb.push({t:'cone',x,y,a:0});
- for(const [x,y] of [[-12,-7.8],[6.5,-8.6],[9.2,-1.5],[-9.2,6.8]])S.deb.push({t:'plank',x,y,a:R()*3.14});
- S.deb.push({t:'bags',x:25.2,y:-12.5,a:0.3});S.deb.push({t:'bags',x:-24.8,y:21,a:1.2});
- // колеи: дорога и подъезд миксеров к сваям, подъезд погрузчика
- for(const s of [-0.95,0.95])S.ruts.push([[-40,ROAD_Y+s],[40,ROAD_Y+s]]);
- for(const hx of [-5,0,5]){const pts=[];for(let i=0;i<=10;i++){const t=i/10;pts.push([hx+3.2*(1-Math.cos(t*Math.PI/2))*0+3.2*Math.cos(t*Math.PI/2)-0.0,ROAD_Y-(ROAD_Y-9.5)*Math.sin(t*Math.PI/2)]);}for(const s of [-0.95,0.95])S.ruts.push(pts.map(q=>[q[0]+s*0.6,q[1]]));}
- for(const y of [-6.6,-1.6,3.4])for(const s of [-0.8,0.8])S.ruts.push([[-30,y+s],[-14,y+s+0.6]]);
+ for(const [x,y] of [[-12,25],[-24,25],[14,25],[24,25],[34,15],[34,26],[-18,-18],[18,-18]])S.deb.push({t:'cone',x,y,a:0});
+ for(const [x,y] of [[-17,-11],[12,-13],[16,-2],[-14,11],[4,13]])S.deb.push({t:'plank',x,y,a:R()*3.14});
+ S.deb.push({t:'bags',x:37,y:-18,a:0.3});S.deb.push({t:'bags',x:-36,y:28,a:1.2});
+ // Wheel ruts across the huge site
+ for(const s of [-0.95,0.95])S.ruts.push([[-56,ROAD_Y+s],[56,ROAD_Y+s]]);
+ for(const hx of [-12.5,-2.5,7.5]){const pts=[];for(let i=0;i<=10;i++){const t=i/10;pts.push([hx+3.2*Math.cos(t*Math.PI/2),ROAD_Y-(ROAD_Y-11.5)*Math.sin(t*Math.PI/2)]);}for(const s of [-0.95,0.95])S.ruts.push(pts.map(q=>[q[0]+s*0.6,q[1]]));}
+ for(const y of [-9,-2,5])for(const s of [-0.8,0.8])S.ruts.push([[-44,y+s],[-20,y+s+0.6]]);
  return S;}
 function siteVis(x,y,z,r){const a=P(x,y,0),b=P(x,y,z||0);const m=(r||3)*cam.k+40;return Math.max(a[0],b[0])>-m&&Math.min(a[0],b[0])<W+m&&Math.max(a[1],b[1])>-m&&Math.min(a[1],b[1])<isoH+m;}
 // слой земли: временная дорога из плит, колеи, разметка осей, следы гусениц, лужи у скважин
 function drawSiteGround(){visSync();if(!VIS.site)VIS.site=siteBuild();const S=VIS.site,k=cam.k;
  // Precast PAG-14 concrete road slabs with weathered edges & beveled joints
- // Shimmering turquoise river bank along the far site edge (especially iconic for Sangtuda / Contract 2!)
- {const rG=ctx.createLinearGradient(...P(28,-20,0),...P(44,24,0));
-  rG.addColorStop(0,'#3BB4CA');rG.addColorStop(0.5,'#238EA8');rG.addColorStop(1,'#166982');
-  poly([[28.2,-42],[56,-42],[56,42],[28.2,42]],'#2EA4BC');
-  // Wet stony shoreline transition
-  poly([[26.4,-42],[28.8,-42],[28.8,42],[26.4,42]],'rgba(78,74,64,.55)');
-  // Crisp sunlight water shimmer lines
-  ctx.strokeStyle='rgba(210,248,255,.32)';ctx.lineWidth=Math.max(1,k*0.06);ctx.beginPath();
-  for(let wy=-34;wy<=34;wy+=3.8){const a=P(30.5+(wy%7)*0.4,wy,0),b=P(34.5+(wy%5)*0.6,wy+1.2,0);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);}ctx.stroke();}
+ // Outside Asphalt City Avenue (south side past fence) with curbs & dashed white lane markings
+ poly([[-90,46],[90,46],[90,58],[-90,58]],'#36393E');
+ poly([[-90,44.2],[90,44.2],[90,46.2],[-90,46.2]],'#A5A096'); // concrete sidewalk
+ poly([[-90,57.8],[90,57.8],[90,60],[-90,60]],'#A5A096');
+ ctx.setLineDash([k*1.6,k*1.2]);ctx.strokeStyle='rgba(245,245,240,.65)';ctx.lineWidth=Math.max(1.2,k*0.12);ctx.beginPath();
+ {const a=P(-88,52,0),b=P(88,52,0);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);}ctx.stroke();ctx.setLineDash([]);
+ // Shimmering turquoise mountain river bank along the far east edge (x > 46)
+ {poly([[46,-85],[95,-85],[95,85],[46,85]],'#279BB3');
+  poly([[44.2,-85],[47,-85],[47,85],[44.2,85]],'rgba(78,74,64,.62)');
+  ctx.strokeStyle='rgba(210,248,255,.36)';ctx.lineWidth=Math.max(1,k*0.07);ctx.beginPath();
+  for(let wy=-68;wy<=68;wy+=4.2){const a=P(49+(wy%9)*0.5,wy,0),b=P(54+(wy%7)*0.6,wy+1.5,0);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);}ctx.stroke();}
  const drawSlab=(x0,y0,x1,y1)=>{
   const shadeAlt=((Math.round(x0+y0))&1)?'#A1988B':'#968D80';
   poly([[x0,y0],[x1,y0],[x1,y1],[x0,y1]],shadeAlt);
@@ -1744,8 +1849,8 @@ function drawSiteGround(){visSync();if(!VIS.site)VIS.site=siteBuild();const S=VI
    for(const [px,py] of [[x0+0.35,y0+0.35],[x1-0.35,y1-0.35]]){const q=P(px,py,0);ctx.beginPath();ctx.arc(q[0],q[1],Math.max(1.1,k*0.055),0,6.283);ctx.fill();}}
  };
  ctx.globalAlpha=0.88;
- for(let x=-39;x<39;x+=3){drawSlab(x,ROAD_Y-2.1,x+3,ROAD_Y);drawSlab(x,ROAD_Y,x+3,ROAD_Y+2.1);}
- for(let y=-21;y<ROAD_Y-2.1;y+=3){drawSlab(-15.6,y,-11.4,Math.min(ROAD_Y-2.1,y+3));}
+ for(let x=-54;x<54;x+=3){drawSlab(x,ROAD_Y-2.2,x+3,ROAD_Y);drawSlab(x,ROAD_Y,x+3,ROAD_Y+2.2);}
+ for(let y=-24;y<ROAD_Y-2.2;y+=3){drawSlab(-21.5,y,-17.3,Math.min(ROAD_Y-2.2,y+3));}
  ctx.globalAlpha=1;
  // Subtle dry grass tufts along the outer fence perimeter
  if(k>=10){const gR=mulberry(77);
@@ -1770,13 +1875,18 @@ function drawSiteGround(){visSync();if(!VIS.site)VIS.site=siteBuild();const S=VI
  for(const r of S.ruts){r.forEach((q,i)=>{const s=P(q[0],q[1],0);i?ctx.lineTo(s[0],s[1]):ctx.moveTo(s[0],s[1]);});}ctx.stroke();
  ctx.strokeStyle='rgba(176,138,98,.24)';ctx.lineWidth=k*0.13;ctx.beginPath();
  for(const r of S.ruts){r.forEach((q,i)=>{const s=P(q[0]+0.14,q[1]+0.14,0);i?ctx.lineTo(s[0],s[1]):ctx.moveTo(s[0],s[1]);});}ctx.stroke();ctx.lineCap='butt';
- // Surveyor axis chalk lines
- ctx.setLineDash([k*0.28,k*0.32]);ctx.strokeStyle='rgba(250,240,218,.30)';ctx.lineWidth=1.15;ctx.beginPath();
- for(const v of [-5,0,5]){let a=P(v,-9.5,0),b=P(v,9.5,0);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);a=P(-9.5,v,0);b=P(9.5,v,0);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);}ctx.stroke();ctx.setLineDash([]);
- if(k>=12){ctx.font=`700 ${Math.round(Math.max(9,k*0.4))}px system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
-  ['1','2','3'].forEach((t,i)=>{const c=P(-5+i*5,-10.3,0);isoEll(-5+i*5,-10.3,0.58,'rgba(26,20,14,.55)','rgba(255,220,140,.65)',1.3);ctx.fillStyle='#FFF2D6';ctx.fillText(t,c[0],c[1]);});
-  ['А','Б','В'].forEach((t,i)=>{const c=P(-10.3,-5+i*5,0);isoEll(-10.3,-5+i*5,0.58,'rgba(26,20,14,.55)','rgba(255,220,140,.65)',1.3);ctx.fillStyle='#FFF2D6';ctx.fillText(t,c[0],c[1]);});
-  ctx.textAlign='left';ctx.textBaseline='alphabetic';}
+ // Dynamic surveyor axis chalk lines for the expanded 20-32 pile field!
+ {const gxs=G.gridX||[-12.5,-7.5,-2.5,2.5,7.5,12.5],gys=G.gridY||[-7.5,-2.5,2.5,7.5];
+  const xMin=gxs[0]-2.5,xMax=gxs[gxs.length-1]+2.5,yMin=gys[0]-2.5,yMax=gys[gys.length-1]+2.5;
+  ctx.setLineDash([k*0.28,k*0.32]);ctx.strokeStyle='rgba(252,242,218,.34)';ctx.lineWidth=1.15;ctx.beginPath();
+  for(const v of gxs){let a=P(v,yMin,0),b=P(v,yMax,0);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);}
+  for(const v of gys){let a=P(xMin,v,0),b=P(xMax,v,0);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);}
+  ctx.stroke();ctx.setLineDash([]);
+  if(k>=9){ctx.font=`700 ${Math.round(Math.max(8,k*0.38))}px system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+   gxs.forEach((v,i)=>{if(gxs.length>8&&i%2)return;const c=P(v,yMin-1.0,0);isoEll(v,yMin-1.0,0.58,'rgba(24,18,12,.6)','rgba(255,220,140,.65)',1.2);ctx.fillStyle='#FFF2D6';ctx.fillText(String(i+1),c[0],c[1]);});
+   const lets=['А','Б','В','Г','Д','Е'];
+   gys.forEach((v,i)=>{const c=P(xMin-1.0,v,0);isoEll(xMin-1.0,v,0.58,'rgba(24,18,12,.6)','rgba(255,220,140,.65)',1.2);ctx.fillStyle='#FFF2D6';ctx.fillText(lets[i]||String(i+1),c[0],c[1]);});
+   ctx.textAlign='left';ctx.textBaseline='alphabetic';}}
  // Sky-reflective water & drilling mud puddles with dark wet soil rim
  const puddle=(x,y,r)=>{
   isoEll(x,y,r*1.16,'rgba(44,28,14,.38)');
@@ -1842,7 +1952,81 @@ function drawSiteObjs(){visSync();if(!VIS.site)VIS.site=siteBuild();const S=VIS.
   if(d.t==='board')box(0,0,0,3.2,0.25,0.05,'#a6804f');else if(d.t==='board2'){box(0,0,0,3,0.25,0.05,'#a6804f');box(0.3,0.25,0.05,2.8,0.25,0.05,'#97734a');box(-0.2,0.12,0.1,2.5,0.22,0.05,'#b08a57');}
   else if(d.t==='plank')box(0,0,0,2.4,0.22,0.035,'#a6804f');
   else if(d.t==='cone'){box(0,0,0,0.42,0.42,0.05,'#2a2a2a');frust([0,0,0.05],[0,0,0.62],0.17,0.03,'#F06A1A',6);frust([0,0,0.28],[0,0,0.38],0.115,0.095,'#f2f2f2',6);}
-  else if(d.t==='bags'){for(let i=0;i<3;i++)box(i*0.62-0.62,0,0,0.58,0.4,0.22,'#c9bfa8');box(-0.3,0,0.22,0.58,0.4,0.2,'#bfb49b');}}}
+  else if(d.t==='bags'){for(let i=0;i<3;i++)box(i*0.62-0.62,0,0,0.58,0.4,0.22,'#c9bfa8');box(-0.3,0,0.22,0.58,0.4,0.2,'#bfb49b');}}
+ // === v9.0 MEGA-WORLD SURROUNDING BUILDINGS, ROTATING TOWER CRANE, BATCHING PLANT, 2-STORY HQ, GATE & AVENUE ===
+ const tm=VIS.tm||0;
+ // 1) Unfinished Monolithic High-Rise (NW outside fence) + Slowly Slewing Rooftop Tower Crane!
+ if(siteVis(-32,-56,28,22)){
+  beginObj(-32-56);setT(-32,-56,0,0);
+  // 5 concrete floor slabs + exposed RC columns + orange safety mesh on top floor
+  for(let fl=0;fl<5;fl++){const z=fl*3.2;box(0,0,z,20,12,0.38,'#9C978E');
+   for(const cx of [-8.8,-3,3,8.8])for(const cy of [-5,0,5])box(cx,cy,z+0.38,0.55,0.55,2.82,'#8E8980');}
+  box(0,0,16.0,20.2,12.2,0.45,'#9C978E');
+  // Orange safety netting around upper floors
+  box(0,6.1,12.8,20,0.12,3.2,'#E86A1C');box(10.1,0,12.8,0.12,12,3.2,'#E86A1C');
+  // Slewing Tower Crane rising from the monolithic high-rise!
+  box(0,0,16.4,1.6,1.6,14.5,'#E6A520',{dc:'lat',bc:'#5A3C08',lc:'#F8C030'});
+  const ja=0.6+Math.sin(tm*0.18)*0.75;
+  setT(-32,-56,30.9,ja);
+  box(10,0,0,28,1.1,1.3,'#E6A520',{dc:'lat',bc:'#5A3C08',lc:'#F8C030'});
+  box(-6,0,-0.2,4.5,1.6,1.5,'#6F757C'); // counterweight
+  box(1.5,-1.1,-0.9,1.8,1.2,1.6,'#262B31',{dc:'win',r:[0.1,0.9,0.2,0.9]}); // operator cab
+  line([18,0,0],[18,0,-9],'#1C1E22',1.3);box(18,0,-9.5,0.7,0.7,0.8,'#F5B427'); // hook
+  beacon(-32+Math.cos(ja)*23,-56+Math.sin(ja)*23,32.3,1.5);
+ }
+ // 2) Finished Neighboring Apartment & Office Buildings (North & West outside fence with glowing Dusk windows!)
+ const bldgs=[
+  {x:4,y:-58,w:24,d:11,h:19,col:'#C4B6A2',fl:6,cols:7,seed:1},
+  {x:32,y:-56,w:18,d:11,h:15,col:'#B67D62',fl:5,cols:5,seed:2},
+  {x:-58,y:-24,w:12,d:22,h:16,col:'#BFC5CA',fl:5,cols:6,seed:3},
+  {x:-58,y:8,w:12,d:20,h:13,col:'#C9B89E',fl:4,cols:5,seed:4}
+ ];
+ for(const B of bldgs){if(!siteVis(B.x,B.y,B.h,16))continue;
+  beginObj(B.x+B.y-8);setT(B.x,B.y,0,0);
+  box(0,0,0,B.w,B.d,B.h,B.col,{dc:'bldg',fl:B.fl,cols:B.cols,seed:B.seed});
+  box(0,0,B.h,B.w+0.5,B.d+0.5,0.65,'#6F757C'); // roof parapet
+  box(-B.w*0.2,0,B.h+0.65,3.2,2.6,1.6,'#8B929A'); // elevator penthouse
+ }
+ // 3) Industrial Concrete Batching Plant + Twin Cement Silos (NE logistics yard)
+ if(siteVis(34,-34,15,10)){
+  beginObj(34-34);setT(34,-34,0,0);
+  box(0,0,0,8.5,6.5,6.2,'#7C8690',{dc:'tread',n:10,r:[0,1,0.05,0.95],lc:'#5B646E'});
+  cylZ(-2.2,-4.2,0,1.5,13.5,'#D6D9DC',14,'#B8BFC6');cylZ(2.2,-4.2,0,1.5,13.5,'#D6D9DC',14,'#B8BFC6');
+  cylZ(-2.2,-4.2,11.2,1.55,0.7,'#D93829',14);cylZ(2.2,-4.2,11.2,1.55,0.7,'#D93829',14);
+ }
+ // 4) 2-Story Site HQ («ШТАБ СТРОЙКИ») + Bentonite Slurry Tanks + Main Gatehouse & Striped Boom Barrier
+ if(siteVis(36,-22,6,8)){
+  beginObj(36-22);setT(36,-22,0,Math.PI/2);
+  const wc=VIS.lit===2?'#FFD878':'#36566E';
+  box(0,0,0.2,8.0,3.0,2.7,'#DCE0E4',{dc:'win',r:[0.15,0.85,0.35,0.8],gc:wc,mul:1});
+  box(0,0,2.9,8.0,3.0,2.7,'#CFD6DC',{dc:'win',r:[0.15,0.85,0.35,0.8],gc:wc,mul:1});
+  box(0,0,5.6,8.2,3.2,0.2,'#7C858E');
+ }
+ // Twin Bentonite Slurry Tanks & Diesel Generator (West side inside fence)
+ if(siteVis(-36,-10,5,6)){
+  beginObj(-36-10);setT(-36,-10,0,0);
+  cylZ(0,-2.4,0,1.8,3.6,'#2E7BA8',14,'#226288');cylZ(0,2.4,0,1.8,3.6,'#2E7BA8',14,'#226288');
+  box(0,7.5,0,4.5,2.0,2.2,'#D99A22',{dc:'slat',n:5,r:[0.1,0.9,0.2,0.8],bc:'#262A2E',lc:'#8E97A0'});
+ }
+ // Main Gatehouse & Striped Boom Barrier at South Entrance
+ if(siteVis(-18,43,3,6)){
+  beginObj(-18+43);setT(-18,43,0,0);
+  box(-5.5,0,0,2.6,2.2,2.5,'#D6DADF',{dc:'win',r:[0.15,0.85,0.4,0.85],gc:VIS.lit===2?'#FFD878':'#36566E'});
+  box(-5.5,0,2.5,2.9,2.5,0.16,'#6F7780');
+  box(-3.6,0,0,0.4,0.4,1.1,'#E88A1A');
+  beam([-3.6,0,1.0],[3.5,0,1.0],0.06,'#E53530',6);
+ }
+ // Avenue Streetlights & Trees along the South Boulevard!
+ for(let sx=-48;sx<=48;sx+=18){
+  if(!siteVis(sx,45,8,4))continue;
+  beginObj(sx+45);setT(sx,45,0,0);
+  cylZ(0,0,0,0.10,6.5,'#5D666E',6);beam([0,0,6.5],[0,1.6,6.8],0.06,'#5D666E',4);
+  box(0,1.6,6.65,0.35,0.65,0.15,VIS.lit===2?'#FFF5C0':'#9BA4AC');
+  // Isometric leafy tree beside boulevard
+  cylZ(4.5,-0.5,0,0.22,2.2,'#5E452E',6);
+  frust([4.5,-0.5,2.0],[4.5,-0.5,4.8],1.7,0.4,'#4A6E38',8,'#3C5C2C');
+ }
+}
 function drawScene(t){visSync();{const n=performance.now()/1000;VIS.dt=VIS.t0?Math.max(0,Math.min(0.05,n-VIS.t0)):0.016;VIS.t0=n;VIS.tm=n;}VIS.bc=[];LOD=cam.k<13?0.55:cam.k<19?0.75:1;ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,isoH);
  const p=G.p,r=G.rig;let tgt=p?{x:p.hx,y:p.hy}:kellyAxis();
  const fw=FLD.x1-FLD.x0,fh=FLD.y1-FLD.y0;const k=portrait?Math.max(9,Math.min(W/26,fh/23)):Math.max(10,Math.min(fw/30,fh/23));
@@ -1857,7 +2041,7 @@ function drawScene(t){visSync();{const n=performance.now()/1000;VIS.dt=VIS.t0?Ma
    if(VIS.shake>0.05){cam.ox+=(Math.random()-0.5)*VIS.shake*2.2;cam.oy+=(Math.random()-0.5)*VIS.shake*2.2;}}
  drawGroundLayer();drawTrails();
  
- ctx.setLineDash([k*0.4,k*0.3]);ctx.strokeStyle='rgba(250,240,220,.35)';ctx.lineWidth=1.2;ctx.beginPath();[[-7.5,-7.5],[7.5,-7.5],[7.5,7.5],[-7.5,7.5]].forEach((c,i)=>{const s=P(c[0],c[1],0);i?ctx.lineTo(s[0],s[1]):ctx.moveTo(s[0],s[1]);});ctx.closePath();ctx.stroke();ctx.setLineDash([]);
+ ctx.setLineDash([k*0.4,k*0.3]);ctx.strokeStyle='rgba(250,240,220,.35)';ctx.lineWidth=1.2;ctx.beginPath();[[-15,-10],[15,-10],[15,10],[-15,10]].forEach((c,i)=>{const s=P(c[0],c[1],0);i?ctx.lineTo(s[0],s[1]):ctx.moveTo(s[0],s[1]);});ctx.closePath();ctx.stroke();ctx.setLineDash([]);
  if(p)drawHole(p);
  objs=[];
  for(const s of G.piles)if(s.state!=='active')drawPileHead(s);
@@ -2026,7 +2210,10 @@ function drawSection(){const w=SR.w,h=SR.h;sx.setTransform(DPR,0,0,DPR,0,0);
    sx.fillStyle='#AEB9C4';sx.beginPath();sx.moveTo(cx-10,yd(tz)-10);sx.lineTo(cx+10,yd(tz)-10);sx.lineTo(cx+3,yd(tz));sx.lineTo(cx-3,yd(tz));sx.fill();}}
  if(G.step==='drill'||G.step==='casing'){const d=-Math.min(1.5,G.rig.toolZ);const ww=colW*0.12;const th=1.5*sc;
   const kg=sx.createLinearGradient(cx-2,0,cx+2,0);kg.addColorStop(0,'#464B50');kg.addColorStop(0.5,'#B6C0CA');kg.addColorStop(1,'#3E4348');
-  sx.fillStyle=kg;sx.fillRect(cx-1.8,yd(-3),3.6,yd(d-1.5)-yd(-3));
+  // Stepped 4-section telescoping Kelly bar inside #sec cross-section!
+  const kTop=yd(-3),kBot=yd(d-1.5),kSpan=Math.max(4,kBot-kTop);
+  const kW=[4.4,3.4,2.5,1.8];
+  for(let ks=0;ks<4;ks++){const yA=kTop+kSpan*(ks/4),yB=kTop+kSpan*((ks+1)/4);sx.fillStyle=ks%2?'#9BA8B4':'#CFD9E3';sx.fillRect(cx-kW[ks]/2,yA,kW[ks],yB-yA+0.5);sx.fillStyle='#3A3E44';sx.fillRect(cx-kW[ks]/2-0.8,yB-1.5,kW[ks]+1.6,1.6);}
   if(p.tool==='auger'){sx.strokeStyle='#B8C4CE';sx.lineWidth=2.2;sx.beginPath();for(let i=0;i<=12;i++){const yy=yd(d)-th*i/12,xx=cx+Math.sin(i*1.6+G.rig.rot)*ww;i?sx.lineTo(xx,yy):sx.moveTo(xx,yy);}sx.stroke();}
   else{const bg2=sx.createLinearGradient(cx-ww,0,cx+ww,0);bg2.addColorStop(0,p.tool==='core'?'#5D666E':'#42474C');bg2.addColorStop(0.45,p.tool==='core'?'#B4BFC8':'#8E969E');bg2.addColorStop(1,'#3A3E42');
    sx.fillStyle=bg2;sx.fillRect(cx-ww,yd(d)-th,ww*2,th);
@@ -2040,24 +2227,27 @@ function drawSection(){const w=SR.w,h=SR.h;sx.setTransform(DPR,0,0,DPR,0,0);
 }
 const ezc=E=>E<1||E>8?'#FF634D':E>=2&&E<=4?'#5ED470':'#FFBE3B';
 function drawMini(){const w=mini.width/DPR,h=mini.height/DPR;mx.setTransform(DPR,0,0,DPR,0,0);
- const bg=mx.createLinearGradient(0,0,w,h);bg.addColorStop(0,'#7C7A36');bg.addColorStop(1,'#5D5B26');
+ const bg=mx.createLinearGradient(0,0,w,h);bg.addColorStop(0,'#696E4B');bg.addColorStop(1,'#53583B');
  mx.fillStyle=bg;mx.fillRect(0,0,w,h);
- mx.fillStyle='#4D7366';mx.fillRect(0,0,w*0.35,h*0.4);
- const wg=mx.createLinearGradient(w*0.7,h*0.45,w,h);wg.addColorStop(0,'#3EA4D4');wg.addColorStop(1,'#2B6D9E');
- mx.fillStyle=wg;mx.beginPath();mx.moveTo(w*0.7,h);mx.quadraticCurveTo(w*0.8,h*0.55,w,h*0.45);mx.lineTo(w,h);mx.fill();
- mx.strokeStyle='rgba(210,242,255,.35)';mx.lineWidth=1;mx.beginPath();mx.moveTo(w*0.7,h);mx.quadraticCurveTo(w*0.8,h*0.55,w,h*0.45);mx.stroke();
- const m=(x,y)=>[w/2+x/26*w*0.5*0.9,h/2+y/26*h*0.5*0.9];
- const a=m(-22,-22),b=m(22,22);
- mx.fillStyle='#7D5836';mx.fillRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);
- mx.strokeStyle='rgba(255,235,200,.22)';mx.lineWidth=0.8;mx.strokeRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);
- if(G.L.building){const q=m(-7,-17),q2=m(9,-12);mx.fillStyle='#A79B8A';mx.fillRect(q[0],q[1],q2[0]-q[0],q2[1]-q[1]);}
- for(const s of G.piles){const q=m(s.x,s.y);mx.fillStyle=s.state==='stake'?'#FFD028':s.state==='fresh'?'#8FD3F0':s.state==='active'?'#FF6B18':'#c8d0d8';mx.beginPath();mx.arc(q[0],q[1],2.4,0,6.283);mx.fill();}
- const r=m(G.rig.x,G.rig.y);mx.fillStyle='rgba(255,208,40,.35)';mx.beginPath();mx.arc(r[0],r[1],6.2,0,6.283);mx.fill();
- mx.fillStyle='#FFD028';mx.strokeStyle='#1a1a1a';mx.lineWidth=1.1;mx.beginPath();mx.arc(r[0],r[1],3.8,0,6.283);mx.fill();mx.stroke();
- const c=m(G.crane.x,G.crane.y);mx.fillStyle='#EE8C18';mx.fillRect(c[0]-3.2,c[1]-2.2,6.4,4.4);
- for(const t of G.mixers)if(t.pos){const q=m(t.pos[0],t.pos[1]);mx.fillStyle='#EFE9DC';mx.fillRect(q[0]-3,q[1]-2,6,4);}
- if(G.truck.st!=='off'&&G.truck.x<26){const q=m(G.truck.x,G.truck.y);mx.fillStyle='#969088';mx.fillRect(q[0]-3,q[1]-2,6,4);}
- if(G.loader.st!=='off'&&G.loader.x>-26){const q=m(G.loader.x,G.loader.y);mx.fillStyle='#F8B92A';mx.fillRect(q[0]-2.2,q[1]-2.2,4.4,4.4);}
+ const m=(x,y)=>[w/2+x/64*w*0.5*0.92,h/2+y/64*h*0.5*0.92];
+ // Turquoise river on east side & asphalt city avenue on south side
+ const rv=m(46,-64);mx.fillStyle='#279BB3';mx.fillRect(rv[0],0,w-rv[0],h);
+ const av=m(-64,46),av2=m(64,58);mx.fillStyle='#36393E';mx.fillRect(0,av[1],w,av2[1]-av[1]);
+ // Fenced 88x88m construction site
+ const a=m(-44,-44),b=m(44,44);
+ mx.fillStyle='#8C8274';mx.fillRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);
+ mx.strokeStyle='rgba(255,235,200,.32)';mx.lineWidth=0.8;mx.strokeRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);
+ // Surrounding buildings on minimap
+ mx.fillStyle='#B4ABA0';
+ for(const [bx,by,bw,bd] of [[-42,-62,20,12],[-8,-63,24,11],[23,-61,18,11],[-64,-35,12,22],[-64,-2,12,20]]){
+  const p1=m(bx,by),p2=m(bx+bw,by+bd);mx.fillRect(p1[0],p1[1],p2[0]-p1[0],p2[1]-p1[1]);
+ }
+ // All 20-32 piles color-coded
+ for(const s of G.piles){const q=m(s.x,s.y);mx.fillStyle=s.state==='stake'?'#FFD028':s.state==='fresh'?'#8FD3F0':s.state==='active'?'#FF4B18':s.state==='done'?'#5ED470':'#c8d0d8';mx.beginPath();mx.arc(q[0],q[1],1.9,0,6.283);mx.fill();}
+ const r=m(G.rig.x,G.rig.y);mx.fillStyle='rgba(220,38,38,.45)';mx.beginPath();mx.arc(r[0],r[1],5.5,0,6.283);mx.fill();
+ mx.fillStyle='#FFD028';mx.strokeStyle='#1a1a1a';mx.lineWidth=1;mx.beginPath();mx.arc(r[0],r[1],3.2,0,6.283);mx.fill();mx.stroke();
+ const c=m(G.crane.x,G.crane.y);mx.fillStyle='#EE8C18';mx.fillRect(c[0]-2.5,c[1]-1.8,5,3.6);
+ for(const t of G.mixers)if(t.pos){const q=m(t.pos[0],t.pos[1]);mx.fillStyle='#D62828';mx.fillRect(q[0]-2.5,q[1]-1.8,5,3.6);}
  mx.strokeStyle='rgba(255,240,210,.55)';mx.lineWidth=1.2;mx.strokeRect(1,1,w-2,h-2);}
 // ---------- HUD ----------
 function hud(){const p=G.p,L=G.L;renderPhases();
@@ -2128,8 +2318,8 @@ function setLit(v){VIS.lit=((v%3)+3)%3;save.ui=save.ui||{};save.ui.lit=VIS.lit;p
 setLit(VIS.lit);
 $('#sLit').addEventListener('click',()=>{setLit(VIS.lit+1);sfx('click');});
 $('#sZp').addEventListener('click',()=>{VIS.zoomT=Math.min(2.2,VIS.zoomT*1.22);sfx('click');});
-$('#sZm').addEventListener('click',()=>{VIS.zoomT=Math.max(0.75,VIS.zoomT/1.22);sfx('click');});
-iso.addEventListener('wheel',e=>{if(mode!=='play'||modalOpen)return;e.preventDefault();VIS.zoomT=Math.max(0.75,Math.min(2.2,VIS.zoomT*(e.deltaY<0?1.12:0.89)));},{passive:false});
+$('#sZm').addEventListener('click',()=>{VIS.zoomT=Math.max(0.42,VIS.zoomT/1.24);sfx('click');});
+iso.addEventListener('wheel',e=>{if(mode!=='play'||modalOpen)return;e.preventDefault();VIS.zoomT=Math.max(0.42,Math.min(2.2,VIS.zoomT*(e.deltaY<0?1.12:0.89)));},{passive:false});
 let _pinchD=0;
 iso.addEventListener('touchstart',e=>{if(e.touches.length===2){_pinchD=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);}},{passive:true});
 iso.addEventListener('touchmove',e=>{if(e.touches.length===2&&_pinchD>0){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);VIS.zoomT=Math.max(0.75,Math.min(2.2,VIS.zoomT*(d/_pinchD)));_pinchD=d;}},{passive:true});
@@ -2177,9 +2367,11 @@ function updateProBar(){
  $('#tmTrq').textContent=trq+' кН·м';$('#tbTrq').style.width=Math.min(100,trq/2.6)+'%';$('#tbTrq').style.background=trq>200?'#FF634D':trq>140?'#F8B92A':'#5ED470';
  $('#tmRpm').textContent=rpm+' об/м';$('#tbRpm').style.width=Math.min(100,rpm*2.2)+'%';
  $('#tmTmp').textContent=tmp+' °C';$('#tbTmp').style.width=Math.min(100,(tmp-30)*0.95)+'%';$('#tbTmp').style.background=tmp>95?'#FF634D':tmp>70?'#F8B92A':'#5ED470';
+ const kt=kellyTelemetry(G.rig,p);
+ if($('#tmKel')){$('#tmKel').textContent=kt.sec+'/4 · '+fm(kt.depth)+'м';$('#tbKel').style.width=Math.min(100,kt.depth/p.design*100)+'%';}
 }
 
-window.__svaya={setLit,setZoom(z){VIS.zoomT=Math.max(0.75,Math.min(2.2,z));VIS.zoom=VIS.zoomT;},pickToolDirect,openContracts,openCareer,get G(){return G},get VIS(){return VIS},get mode(){return mode},get modalOpen(){return modalOpen},startLevel,pick,phaseNav,autoTo,saveRun,loadRun,readRun,clearRun,AU,casingButton,toolButton,ensureAudio,showMenu,
+window.__svaya={setLit,setZoom(z){VIS.zoomT=Math.max(0.42,Math.min(2.2,z));VIS.zoom=VIS.zoomT;},pickToolDirect,openContracts,openCareer,get G(){return G},get VIS(){return VIS},get mode(){return mode},get modalOpen(){return modalOpen},startLevel,pick,phaseNav,autoTo,saveRun,loadRun,readRun,clearRun,AU,casingButton,toolButton,ensureAudio,showMenu,
  jump(s){if(!G.p){autoTo(1);pick(0);}const p=G.p;
   if(s==='drill'&&G.phase<2){autoTo(2);}
   if(s==='concrete'){autoTo(5);}}};

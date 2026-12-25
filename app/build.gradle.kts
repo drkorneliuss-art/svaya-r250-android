@@ -11,8 +11,8 @@ android {
         applicationId = "com.shamil.svayar250"
         minSdk = 26
         targetSdk = 35
-        versionCode = 9
-        versionName = "8.0"
+        versionCode = 10
+        versionName = "9.0"
     }
 
     buildTypes {
